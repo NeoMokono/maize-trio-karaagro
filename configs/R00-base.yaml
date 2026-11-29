@@ -1,2 +1,16 @@
-# R00-base: the locked settings in base.yaml, unchanged.
+# R00-base: the existing YOLO26n baseline run, NOT retrained. These values match its args.yaml
+# (runs/detect/runs/baseline/baseline_yolo26n/args.yaml, Ultralytics 8.4.220). Everything not
+# listed here comes from base.yaml and equals the baseline's value (checked key by key).
+# NOTE: base.yaml still says imgsz 640 / SGD / patience 10; R01-R03 inherit it unchanged,
+# so update base.yaml to these values before training them.
 inherit: base.yaml
+run:
+  id: R00-base
+  changes: nothing (baseline); existing run baseline_yolo26n, reused without retraining
+model: yolo26n.pt
+imgsz: 1280
+epochs: 100
+patience: 30
+batch: 16
+seed: 42
+optimizer: auto             # resolved to MuSGD by Ultralytics 8.4.220 for YOLO26 (see best.pt train_args)
