@@ -1,0 +1,11 @@
+# R04-frassdown: base, trained on a train set where frass is cut down to the egg box count,
+# built by src/undersample.py (whole frass images without egg or larva removed, seed 42).
+# No training argument changes; only the data changes. Pass --data data/yolo_frassdown/dataset.yaml.
+# Caveats to report: fewer train images, so fewer iterations per epoch than R00; some damage,
+# healthy and streak boxes go with the removed images (undersample.py prints how many).
+# Question it answers: is egg failure about rarity, or about egg/frass similarity?
+inherit: base.yaml
+run:
+  id: R04-frassdown
+  changes: frass undersampled to the egg box count (train images only)
+  needs_undersample: true
