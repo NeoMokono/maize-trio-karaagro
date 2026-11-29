@@ -1,21 +1,21 @@
-# R00-base: locked settings from the shared Google Doc ("Shared settings and Git", 24 Nov).
+# R00-base: the settings of Neo's finished YOLO26n baseline (src/train_baseline.py, 28 Nov,
+# copied from its args.yaml). Agreed 29 Nov to match this instead of the 24 Nov locked plan
+# (yolo11s, 640 px, SGD, 40 epochs). R00 is that existing run: do not retrain it.
 # Every run = this file + one override file. Keys below are Ultralytics train() arguments,
 # except the three keys in the "run" block, which src/train.py reads itself.
-#
-# PLACEHOLDERS to match Neo's baseline once known: model, epochs (and batch if he had to drop it).
-# Override them on the command line, e.g.  python -m src.train configs/R01-mixup.yaml --epochs 30
+# Run R01-R03 with the same Python environment and Ultralytics version as R00.
 
 run:
   id: R00-base
   changes: nothing (baseline)
   needs_rfs: false           # true only for R02: train.py refuses a dataset without rfs_manifest.csv
 
-model: yolo11s.pt            # PLACEHOLDER (plan: yolo11s, COCO-pretrained)
-epochs: 40                   # PLACEHOLDER (plan: 40 if one epoch <= 6 min, else 30; same for every run)
-patience: 10
-imgsz: 640
+model: data/weights/yolo26n.pt   # the same pretrained file R00 started from
+epochs: 100
+patience: 30
+imgsz: 1280
 batch: 16                    # if out of memory, use 8 and note it in the run tracker
-optimizer: SGD               # set explicitly: "auto" depends on iteration count, which RFS changes
+optimizer: auto              # as in R00: with >10k iterations (all runs here) Ultralytics 8.4 picks MuSGD, lr0 0.01
 lr0: 0.01
 lrf: 0.01
 momentum: 0.937
