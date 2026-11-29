@@ -9,7 +9,7 @@ Always pass the PLAIN dataset.yaml, also for R02: val and test are the same eith
 and this keeps the evaluation call identical for every run.
 
 What it does
-1. One Ultralytics validation pass with the locked settings (imgsz 640, batch 16,
+1. One Ultralytics validation pass with the agreed settings (imgsz 1280 as in training, batch 16,
    conf 0.001, iou 0.7). It keeps the per-image match table that Ultralytics normally
    throws away, so the extra metrics below come from the very same predictions.
 2. Per class: images, boxes, precision, recall and F1 (at the confidence that maximises
@@ -135,7 +135,7 @@ def bootstrap_ap50(tps, confs, ngt, n_boot=1000, seed=SEED) -> tuple[float, floa
 
 # --- main ----------------------------------------------------------------------
 
-def evaluate(run: str, weights: str, data: str, split: str, out: str, imgsz=640, batch=16,
+def evaluate(run: str, weights: str, data: str, split: str, out: str, imgsz=1280, batch=16,
              conf=0.001, iou=0.7, cm_conf=0.25, n_boot=1000, ci_classes=("egg", "larva"),
              p_min=0.5, seed=SEED, device=None) -> pd.DataFrame:
     import ultralytics
@@ -256,7 +256,7 @@ def main():
     p.add_argument("--data", required=True, help="the plain dataset.yaml (also for R02)")
     p.add_argument("--split", default="val", choices=["val", "test"])
     p.add_argument("--out", required=True, help="e.g. results/R00-base")
-    p.add_argument("--imgsz", type=int, default=640)
+    p.add_argument("--imgsz", type=int, default=1280, help="must match training (R00-R03: 1280)")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--conf", type=float, default=0.001)
     p.add_argument("--iou", type=float, default=0.7)
