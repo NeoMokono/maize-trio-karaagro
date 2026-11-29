@@ -2,7 +2,7 @@
 
 Usage (after src/evaluate.py has written results/<run>/<split>_metrics.csv for each run):
     python -m src.compare --results results --split val \
-        --runs R00-base R01-mixup R02-rfs R03-clspw --baseline R00-base
+        --runs R00-base R01-mixup R02-rfs R03-clspw R04-frassdown --baseline R00-base
 
 Writes results/comparison_<split>.md (paste into the Google Doc) and comparison_<split>.csv.
 Runs with no metrics file yet are listed as missing and skipped.
@@ -111,7 +111,7 @@ def to_md(df: pd.DataFrame) -> str:
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results", default="results")
-    p.add_argument("--runs", nargs="+", default=["R00-base", "R01-mixup", "R02-rfs", "R03-clspw"])
+    p.add_argument("--runs", nargs="+", default=["R00-base", "R01-mixup", "R02-rfs", "R03-clspw", "R04-frassdown"])
     p.add_argument("--baseline", default="R00-base")
     p.add_argument("--split", default="val", choices=["val", "test"])
     a = p.parse_args()

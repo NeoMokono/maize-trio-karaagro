@@ -27,7 +27,7 @@ import sys
 
 import yaml
 
-RUN_KEYS = {"id", "changes", "needs_rfs"}
+RUN_KEYS = {"id", "changes", "needs_rfs", "needs_undersample"}
 
 
 def load_config(path: str) -> dict:
@@ -73,14 +73,18 @@ def _ultralytics_keys() -> list[str]:
 
 
 def check_data(data: str, run: dict):
+    """Each run must use its own dataset: oversampled for R02, frass-undersampled for R04, plain otherwise."""
     if not os.path.exists(data):
         raise SystemExit(f"dataset.yaml not found: {data}")
-    has_rfs = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(data)), "rfs_manifest.csv"))
-    if run.get("needs_rfs") and not has_rfs:
-        raise SystemExit(f"{run.get('id')} needs the oversampled dataset (python -m src.oversample ...); "
-                         f"{data} has no rfs_manifest.csv next to it")
-    if not run.get("needs_rfs") and has_rfs:
-        raise SystemExit(f"{run.get('id')} must use the plain dataset, but {data} is the oversampled one")
+    folder = os.path.dirname(os.path.abspath(data))
+    for key, manifest, tool in (("needs_rfs", "rfs_manifest.csv", "src.oversample"),
+                                ("needs_undersample", "undersample_manifest.csv", "src.undersample")):
+        has = os.path.exists(os.path.join(folder, manifest))
+        if run.get(key) and not has:
+            raise SystemExit(f"{run.get('id')} needs the dataset built by python -m {tool}; "
+                             f"{data} has no {manifest} next to it")
+        if not run.get(key) and has:
+            raise SystemExit(f"{run.get('id')} must not use {data}: it was built by {tool} for another run")
 
 
 def env_info() -> dict:
