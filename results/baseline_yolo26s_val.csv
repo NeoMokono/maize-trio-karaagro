@@ -1,0 +1,8 @@
+cls,precision,recall,ap50,ap50_95
+fall armyworm egg,0.3197,0.2517,0.2186,0.0791
+fall armyworm larva,0.8034,0.8398,0.8369,0.3696
+fall armyworm frass,0.3661,0.2723,0.2105,0.0658
+fall armyworm larval damage,0.4229,0.3561,0.3058,0.1052
+healthy maize,0.6688,0.7915,0.7717,0.4700
+maize streak disease,0.7004,0.7620,0.7873,0.5525
+ALL,0.5469,0.5456,0.5218,0.2737
