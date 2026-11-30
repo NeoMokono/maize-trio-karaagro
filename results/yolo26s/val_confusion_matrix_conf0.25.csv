@@ -1,0 +1,8 @@
+,true egg,true larva,true frass,true damage,true healthy,true streak,true background
+pred egg,24.0,0.0,7.0,0.0,0.0,0.0,36.0
+pred larva,0.0,189.0,1.0,1.0,0.0,0.0,36.0
+pred frass,15.0,1.0,543.0,7.0,2.0,0.0,767.0
+pred damage,1.0,0.0,15.0,1731.0,1.0,2.0,1903.0
+pred healthy,0.0,1.0,0.0,0.0,2716.0,1.0,1123.0
+pred streak,0.0,1.0,0.0,2.0,6.0,1452.0,509.0
+pred background,103.0,39.0,1836.0,3834.0,825.0,516.0,0.0
