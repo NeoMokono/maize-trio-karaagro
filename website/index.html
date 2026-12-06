@@ -38,7 +38,7 @@ nav a{flex:none;color:#f4efe4;text-decoration:none;font-weight:600;font-size:15p
 nav a:hover,nav a:focus-visible,nav a.on{color:var(--gold);border-color:var(--gold)}
 nav .brand{font-family:Unbounded,sans-serif;color:var(--gold);margin-right:10px;display:flex;align-items:center;gap:8px}
 nav .brand svg{width:22px;height:22px}
-.hero{background:#111;color:#f7f1e3}
+.hero{background:#000;color:#f7f1e3}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{color:#fff}
 .hero h1 b{color:var(--gold);font-weight:800}
@@ -50,7 +50,7 @@ nav .brand svg{width:22px;height:22px}
 .fig1:nth-child(2) b{color:#ff5a6a}
 .fig1:nth-child(3) b{color:#52d38a}
 .fig1 span{font-size:14px;color:#d9d0bd;display:block;margin-top:6px}
-.plant{width:100%;height:auto;aspect-ratio:5/6;max-height:640px}
+.plant{width:100%;height:auto;max-height:680px;object-fit:contain}
 .g{border-bottom:2px dotted var(--gold2);cursor:help}
 #tip{position:fixed;z-index:50;max-width:300px;background:#111;color:#fff;border:2px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:15px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .12s}
 #tip b{color:var(--gold)}
@@ -210,31 +210,7 @@ footer a{color:var(--gold)}
 </div>
 <p class="who">A capstone project by Hawa Ibrahim and Neo Mokono, supervised by Dr Olaperi Okuboyejo · AIMS AI Research Foundations, December 2026</p>
 </div>
-<svg class="plant" viewBox="0 0 500 600" role="img" aria-label="Drawing of a maize plant. A box around a caterpillar is labelled larva, score 86. A dashed box around a cluster of eggs is labelled egg, score 20.">
-<defs><linearGradient id="lf" x1="0" x2="1"><stop offset="0" stop-color="#18a556"/><stop offset="1" stop-color="#0b6a35"/></linearGradient>
-<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b40e"/><stop offset="1" stop-color="#ef7d00"/></linearGradient></defs>
-<circle cx="380" cy="150" r="120" fill="url(#sun)"/>
-<g opacity=".9"><use href="#s-adinkrahene" x="330" y="100" width="100" height="100" color="#111" opacity=".18"/></g>
-<rect x="0" y="520" width="500" height="80" fill="url(#kente)"/>
-<rect x="0" y="508" width="500" height="14" fill="#5a3a1c"/>
-<path d="M246 515 C244 400 250 260 256 70" stroke="#0b6a35" stroke-width="18" fill="none" stroke-linecap="round"/>
-<path d="M246 515 C244 400 250 260 256 70" stroke="#2fbf6b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
-<path d="M248 440 C180 420 100 430 30 480 C110 440 180 440 248 455Z" fill="url(#lf)"/>
-<path d="M249 380 C320 330 400 330 470 360 C400 350 320 360 250 400Z" fill="url(#lf)"/>
-<path d="M251 300 C190 250 120 220 60 230 C130 245 190 280 251 320Z" fill="url(#lf)"/>
-<path d="M253 220 C300 160 350 120 420 110 C360 140 310 180 254 240Z" fill="url(#lf)"/>
-<path d="M255 150 C230 110 200 80 170 60 C210 90 236 130 256 170Z" fill="url(#lf)"/>
-<path d="M256 80 C262 50 270 30 282 14 C276 40 268 60 258 90Z" fill="#e9c000"/>
-<g fill="#5a3a1c"><circle cx="300" cy="360" r="5"/><circle cx="330" cy="352" r="4"/><circle cx="160" cy="254" r="4"/></g>
-<!-- caterpillar on right leaf -->
-<g><path d="M350 344 q10 -10 20 0 q10 -10 20 0 q10 -10 20 0" fill="none" stroke="#6b4b2a" stroke-width="12" stroke-linecap="round"/><circle cx="414" cy="342" r="8" fill="#3a2614"/></g>
-<rect x="334" y="316" width="98" height="46" fill="none" stroke="#ce1126" stroke-width="5"/>
-<rect x="334" y="292" width="98" height="24" fill="#ce1126"/><text x="342" y="310" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#fff">larva · 86</text>
-<!-- egg mass on left leaf -->
-<g fill="#f6ecd2" stroke="#d6c7a0" stroke-width="1"><circle cx="112" cy="236" r="5"/><circle cx="122" cy="238" r="5"/><circle cx="117" cy="246" r="5"/><circle cx="127" cy="247" r="5"/><circle cx="107" cy="245" r="5"/><circle cx="132" cy="240" r="4.5"/><circle cx="122" cy="254" r="4.5"/><circle cx="112" cy="254" r="4.5"/></g>
-<rect class="egg-pulse" x="90" y="216" width="62" height="54" fill="none" stroke="#d81b85" stroke-width="5" stroke-dasharray="10 6"/>
-<rect x="90" y="192" width="88" height="24" fill="#d81b85"/><text x="97" y="210" font-family="Figtree,sans-serif" font-weight="800" font-size="16" fill="#fff">egg? · 20</text>
-</svg>
+<img class="plant" src="assets/img/hero-maize.jpg" width="994" height="1100" alt="Illustration of a maize plant under a gold sun, above a kente strip. A solid red box around a caterpillar is labelled larva 86; a dashed purple box around a cluster of eggs is labelled egg? 20.">
 </div>
 </header>
 <svg class="strip" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
@@ -408,7 +384,7 @@ footer a{color:var(--gold)}
 <div>
 <p><b style="color:#fff">Catching armyworm early</b> · mAIze Trio capstone, AIMS AI Research Foundations, December 2026.</p>
 <p>Dataset: Akogo, Samori, Acquaye et al., <i>The KaraAgro AI Maize Dataset</i>, Harvard Dataverse, 2022, <a href="https://doi.org/10.7910/DVN/CXUMDS">doi:10.7910/DVN/CXUMDS</a>, CC0 1.0. We used the export on the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform</a>. Scores are from our validation photos; the full tables, test results and caveats are in the report and the repository.</p>
-<p>About the design: the colours come from Ghana’s flag and from kente cloth, woven by Asante and Ewe weavers. The section marks are simplified redrawings of Akan Adinkra symbols.</p>
+<p>About the design: the colours come from Ghana’s flag and from kente cloth, woven by Asante and Ewe weavers. The section marks are simplified redrawings of Akan Adinkra symbols. The maize illustration at the top was generated with Google Gemini.</p>
 </div>
 <div class="adk">
 <div><svg><use href="#s-adinkrahene"/></svg>Adinkrahene: greatness</div>
