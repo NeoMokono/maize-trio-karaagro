@@ -4,6 +4,10 @@ data/
 *.onnx
 runs/
 *.zip
+*.pkl
+wandb/
+results_sahi/
+sahi_results/
 
 # python / notebooks
 __pycache__/
@@ -11,6 +15,8 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .env
+.env.*
+*.key
 
 # os
 .DS_Store

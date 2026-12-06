@@ -1,0 +1,12 @@
+target = 715 frass boxes (egg boxes in train: 715), seed = 42
+                      class  boxes_before  boxes_after  images_before  images_after
+          fall armyworm egg           715          715            210           210
+        fall armyworm larva          1057         1057           1015          1015
+        fall armyworm frass         10519         3550           2357           791
+fall armyworm larval damage         26749        11611           3594          2101
+              healthy maize         16196        16137           3223          3211
+       maize streak disease          9620         9620           4342          4342
+
+train images: 11500 -> 9934 (removed 1566); val and test unchanged (symlinked)
+WARNING: only reached 3550 frass boxes: the rest sit in egg or larva images, which are never removed. Report this number.
+wrote data/yolo_frassdown/dataset.yaml and undersample_manifest.csv

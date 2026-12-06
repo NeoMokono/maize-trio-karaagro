@@ -1,70 +1,303 @@
-# mAIze Trio: KaraAgro Maize Imbalance Study
+# Class imbalance in a fall armyworm detector
 
-Team **mAIze Trio**, AI Research Foundations Capstone (supported by Google and DeepMind).
+**A YOLO study on the KaraAgro AI Maize dataset.** AIMS AI Research Foundations capstone, team mAIze Trio.
 
-**Team:** Neo Mokono, Hawa Ibrahim, Dr Olaperi Okuboyejo
+Can a small object detector catch fall armyworm early, at the egg and larva stage, even though those are among the rarest labels in the data? And which simple fix for class imbalance helps most? We trained YOLO26n on a leakage-safe split of the KaraAgro AI Maize dataset and compared a baseline with three imbalance fixes and one diagnostic run. Each run changes exactly one thing.
 
-## The problem
+**Short answer.** Larvae, yes: about 86 AP50 and 90% recall at precision 0.5 on test. Eggs, no. No fix raised egg AP50 above the baseline (val 19.9, test 9.9), so the main hypothesis is not supported. A sliced-inference test and a check of the labels suggest that the limit is inconsistent egg, frass and damage labels, not class imbalance or object size.
 
-Fall armyworm (FAW) can destroy a maize field quickly, and control works best when eggs and young larvae are found early. In the KaraAgro AI Maize dataset (16,552 images), those are the rarest and smallest labels.
+> The model is a research prototype. It has not been validated in the field and must not be used for farm decisions without agronomic oversight.
 
-| Class | Images | Labelled boxes | Average share of image |
+## Contents
+
+- [Motivation and impact](#motivation-and-impact)
+- [Dataset](#dataset)
+- [Sample images](#sample-images)
+- [Method](#method)
+- [Key results](#key-results)
+- [Limitations](#limitations)
+- [Future work](#future-work)
+- [Project journey](#project-journey)
+- [Repository structure](#repository-structure)
+- [Setup and installation](#setup-and-installation)
+- [How to reproduce](#how-to-reproduce)
+- [Team](#team)
+- [License and citation](#license-and-citation)
+
+## Motivation and impact
+
+Maize is a staple crop in Ghana, and fall armyworm (FAW, *Spodoptera frugiperda*) can destroy a field quickly. It threatens food security across sub-Saharan Africa. Control works best when eggs and young larvae are found early, before the leaf damage shows. Those early stages are also the rarest labels in the available data, so a detector trained on that data is the most likely to miss them.
+
+A model that scores well on average but overlooks eggs gives false reassurance: a farmer may be told a field is healthy when an infestation is just starting. Labelled agricultural data from Africa is scarce and rarely balanced, so we need methods that cope with imbalance instead of depending on more images. This project therefore reports results **class by class**, including recall at a fixed precision, so that a rare-class failure cannot hide behind a good mean.
+
+## Dataset
+
+[KaraAgro AI Maize](https://doi.org/10.7910/DVN/CXUMDS): field photographs of maize from Ghana with bounding-box labels, released under CC0 1.0. We downloaded it from the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize) as an ndjson export (16,543 images, 92,932 boxes).
+
+**Audit findings** (`notebooks/01-data-audit.ipynb`, `src/audit*.py`):
+
+- The shipped test split has no labels (99 images), so it cannot be used for evaluation.
+- The shipped split leaks. 44% of images are Roboflow copies (`.rf.` in the file name), and 13% of images sit in copy groups that span splits.
+- Within the FAW classes, boxes range from 38,076 (larval damage) down to 1,026 (egg), a ratio of about 37 to 1.
+- Rare is not the same as small. Eggs are the rarest FAW class but have the *largest* median box (2.9% of the image), while frass and damage have the smallest.
+
+**Our split, `split_v1`** (`src/split.py`, `splits/split_v1.csv`). This is a 70/15/15 split with seed 42, **grouped by filename stem** so that an original photo and all its Roboflow copies land in the same split. It is stratified on the presence of each class and balanced on image size. It has 16,444 images in 12,578 groups, and no group appears in two splits. A second split grouped by capture date (`splits/split_v1_dategroups.csv`) was kept for a sensitivity check only.
+
+**Six classes:** FAW egg, FAW larva, FAW frass, FAW larval damage, healthy maize, maize streak disease. "Healthy images" was merged into healthy maize. "None healthy" images were kept as background images with no boxes.
+
+| Class | Train images (boxes) | Val images (boxes) | Test images (boxes) |
 |---|---|---|---|
-| Larval damage | 5,138 | 38,076 | 20.7% |
-| Frass | 3,376 | 15,218 | 13.2% |
-| Larva | 1,454 | 1,512 | 3.8% |
-| Egg | 301 | 1,026 | 16.7% |
+| Egg | 210 (715) | 45 (143) | 46 (168) |
+| Larva | 1,015 (1,057) | 218 (231) | 218 (223) |
+| Frass | 2,357 (10,519) | 507 (2,402) | 508 (2,296) |
+| Larval damage | 3,594 (26,749) | 769 (5,575) | 772 (5,752) |
+| Healthy maize | 3,223 (16,196) | 692 (3,550) | 692 (3,279) |
+| Maize streak | 4,342 (9,620) | 930 (1,971) | 932 (2,016) |
+| Background | 130 | 29 | 28 |
+| **All images** | **11,500** | **2,477** | **2,467** |
 
-Damage outnumbers eggs about 37 to 1. At image level the three categories are roughly balanced (maize streak 6,095, FAW 5,509, healthy 4,948), so the real imbalance is inside the FAW labels.
+**Data access.** The images and labels are not in this repository. The dataset is released under **CC0 1.0** (public domain; checked on its Harvard Dataverse record, version 4), so it can be shared freely.
 
-**Research question:** can a detector catch FAW early, at the egg and larva stage, despite how rare those labels are?
+- **Where we got it:** the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize), as an ndjson export with labels and signed image URLs. We used this copy because the Dataset Ninja Dropbox links had expired and the Harvard Dataverse site was not working reliably when we downloaded the data.
+- **Original source and licence:** [Harvard Dataverse, doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS), the record to cite. The dataset is also listed on the [AIMS capstone dataset page](https://capstone.aims.ac.za/datasets/karaagro-maize/).
+- **Our copy:** the 16,444 images of `split_v1`, resized to a 1280 px long side, plus the ndjson, are in the team's [shared Drive folder](https://drive.google.com/drive/folders/1Nko5z48MaMwqo0YdY5t8PxItqDCuYsOv) (`DATASETS/data`). Access is on request.
+- **To rebuild it yourself:** run `src/fetch_images.py` (see [How to reproduce](#how-to-reproduce)).
 
-## Three problems to plan for
+## Sample images
 
-1. **Rarity and size are mixed up.** Larvae are both rare and tiny. Fix: cut a common class such as frass down to the egg count and plot detection quality against examples remaining.
-2. **No official test set, so leakage is likely.** Photos of the same plant or plot look nearly identical. Fix: group near-duplicates (perceptual hashing) before splitting, and publish the split.
-3. **The model may learn the camera, not the pest.** The dataset page warns about camera differences across regions. Fix: test on degraded copies (blur, heavy JPEG compression, low light).
+What the six classes look like, and why eggs are hard. All images are from the dataset (CC0).
 
-## Experiment plan
+| Larva: one distinct caterpillar per box | Egg labels: about half look like frass |
+|---|---|
+| ![Larva crops](docs/label-check/figures/crops_larva_val.png) | ![Egg crops](docs/label-check/figures/crops_egg_val.png) |
 
-- **Baseline:** a YOLO detector trained on the deduplicated split.
-- **Fixes to compare:** oversampling images with rare classes; focal or class-weighted loss; pasting egg and larva crops into other training images; tiling or higher-resolution inputs.
-- **Metrics:** per-class accuracy, plus recall on eggs and larvae at a fixed precision. Do not report only mAP.
-- **Optional:** per-class confidence thresholds that send uncertain photos to an extension officer.
+**The same photo, labelled two ways.** In the top row (version 1), the cream particles are labelled frass (orange) and there are no egg boxes. In the bottom row (version 2), the same particles are labelled egg (magenta).
 
-Budget: 10 to 15 training runs. The dataset is about 1.5 GB and listed as Colab-friendly.
+![Same photo, two annotation versions](docs/label-check/figures/fig_dual_annotation.png)
 
-## Scope
+| R00 finds an egg mass | R00 calls an egg mass frass |
+|---|---|
+| ![Egg hit](docs/figures/egg_hit_a.jpg) | ![Egg predicted as frass](docs/figures/egg_as_frass.jpg) |
 
-We will not build a farmer-facing app, give treatment advice, or replace an agronomist. We will not collect new images, generate synthetic ones, or compare many architectures. Results apply to this dataset only, not to South African fields. Only the method (not the model) carries over to citrus.
+More examples are in [`docs/baseline_yolo26n_results.md`](docs/baseline_yolo26n_results.md) and [`docs/label-check/findings.md`](docs/label-check/findings.md).
 
-## Start here (read in this order)
+## Method
 
-1. [AIMS Capstone: KaraAgro AI Maize](https://capstone.aims.ac.za/datasets/karaagro-maize/): the dataset page, with licence (CC0), warnings and download.
-2. [Dataset Ninja: KaraAgro AI Maize](https://datasetninja.com/kara-agro-ai-maize): class statistics and sample images.
-3. [Ultralytics YOLO docs](https://docs.ultralytics.com/): training and evaluating the baseline detector.
-4. [Focal Loss for Dense Object Detection (Lin et al., 2017)](https://arxiv.org/abs/1708.02002): the loss behind one of our fixes.
-5. [Simple Copy-Paste is a Strong Data Augmentation Method (Ghiasi et al., 2020)](https://arxiv.org/abs/2012.07177): the idea behind pasting rare-class crops.
-6. [imagehash](https://github.com/JohannesBuchner/imagehash): perceptual hashing for near-duplicate grouping.
-7. [SAHI](https://github.com/obss/sahi): sliced inference for small objects (tiling).
+All runs fine-tune a COCO-pretrained **YOLO26n** with Ultralytics 8.4.220. They use the same split, environment and settings (`configs/base.yaml`): 1280 px input, up to 100 epochs with early stopping (patience 30), batch 16, optimizer auto (MuSGD), seed 42, deterministic, default augmentation and loss gains. Each run changes exactly one thing from the baseline:
 
-_Add: an FAW background source, and any South African maize references._
+| Run | What changes from R00 | Why |
+|---|---|---|
+| R00-base | Nothing (baseline) | Reference point for every other run |
+| R01-mixup | mixup 0.3 | Best augmentation setting in Crasto (2024) |
+| R02-rfs | Repeat factor sampling, t = 0.3 (train images only) | Shows rare-class images more often (Gupta et al. 2019); egg images about 4 times as often |
+| R03-clspw | Class-weighted classification loss, `cls_pw` 0.5 | Damped inverse-frequency weights (Cui et al. 2019) |
+| R04-frassdown | Frass undersampled towards the egg box count | Diagnostic: is the egg failure about rarity, or about eggs looking like frass? |
 
-## Open questions
+**Evaluation** (`src/evaluate.py`, `src/compare.py`). Every run is evaluated on validation, and the best run is picked on validation only. All five runs were then scored once on test. We report per-class AP50 and AP50-95, recall at precision 0.5 (R@P0.5), bootstrap 95% intervals for egg and larva AP50 (1,000 resamples), and confusion matrices.
 
-- Can anyone in the group find South African maize photos during the project?
+**Success rule (from the proposal).** A fix succeeds if it raises egg AP50 by at least 10 points over R00 on validation, while none of damage, healthy maize or streak drops by more than 2 points.
 
-## Repo layout
+**Follow-up checks after the runs:**
+
+- **Sliced inference (SAHI)** on R00 (`notebooks/05-sahi-eggs.ipynb`, `src/sahi_eval.py`) tests whether eggs are missed because they are too small.
+- **An egg and frass label check** (`docs/label-check/`) looks at duplicate photos, box sizes and egg crops.
+
+## Key results
+
+Full tables: [`results/comparison_val.md`](results/comparison_val.md) and [`results/comparison_test.md`](results/comparison_test.md).
+
+**AP50 per class (%), validation**
+
+| Run | Egg | Larva | Frass | Damage | Healthy | Streak | mAP50 | Egg AP50 95% CI | Meets rule? |
+|---|---|---|---|---|---|---|---|---|---|
+| **R00-base** | **19.9** | 85.8 | 21.8 | 31.7 | 77.5 | 79.7 | 52.7 | 13.1 to 28.6 | (baseline) |
+| R01-mixup | 18.8 | 89.1 | 22.0 | 31.0 | 78.1 | 78.8 | 53.0 | 12.7 to 27.1 | no |
+| R02-rfs | 11.4 | 86.7 | 20.4 | 29.3 | 76.7 | 78.7 | 50.5 | 6.8 to 18.5 | no |
+| R03-clspw | 16.0 | 87.7 | 21.7 | 31.6 | 76.5 | 78.5 | 52.0 | 10.7 to 24.0 | no |
+| R04-frassdown | 11.6 | 85.6 | 11.1 | 23.5 | 77.4 | 78.0 | 47.9 | 6.8 to 18.0 | no |
+
+**AP50 per class (%), test** (scored once, after R00 was picked on validation)
+
+| Run | Egg | Larva | Frass | Damage | Healthy | Streak | mAP50 | Egg AP50 95% CI |
+|---|---|---|---|---|---|---|---|---|
+| **R00-base** | **9.9** | 85.4 | 23.2 | 27.8 | 76.4 | 78.1 | 50.1 | 5.6 to 16.0 |
+| R01-mixup | 8.8 | 85.3 | 23.2 | 27.8 | 76.6 | 79.1 | 50.1 | 5.2 to 14.6 |
+| R02-rfs | 8.7 | 86.7 | 20.6 | 25.2 | 76.1 | 77.7 | 49.2 | 4.9 to 14.7 |
+| R03-clspw | 10.7 | 84.5 | 21.5 | 27.4 | 75.0 | 77.6 | 49.5 | 5.5 to 18.4 |
+| R04-frassdown | 4.7 | 86.0 | 10.0 | 19.3 | 75.6 | 77.8 | 45.6 | 2.7 to 8.5 |
+
+What the results show:
+
+1. **No rebalancing beat R00 on eggs.** Every fix lowered egg AP50 on validation, and none met the success rule. R00 stays the best run (val egg AP50 19.9). **The main hypothesis is not supported.**
+2. **Rarity does not explain the egg gap.** Larva has about as few training boxes as egg (1,057 against 715), yet it reaches about 86 AP50 on both splits.
+3. **Undersampling frass turned frass detections into egg detections.** In R04, egg recall rose from 19% to 32%, but egg AP50 fell, because frass-like material was now called egg.
+4. **Size does not explain it either.** With sliced inference, egg AP50 fell from 19.5 to 16.9 (640 px tiles) and 15.9 (512 px tiles). Loosening box matching from IoU 0.5 to 0.3 almost doubled frass AP (21.7 to 40.2) and raised damage AP from 31.9 to 51.9, which points to loosely drawn boxes ([`results/sahi/results.md`](results/sahi/results.md)).
+5. **The labels are inconsistent.** Eight photos appear in the dataset in two annotation versions: one labels the cream particles as frass, the other labels the same particles as egg. In a sample of 48 validation egg boxes, about half contained material that looked like frass and a quarter contained nothing clearly visible ([`docs/label-check/findings.md`](docs/label-check/findings.md)).
+
+**Conclusion.** In this dataset, the limit on egg detection is inconsistent egg, frass and damage labels rather than class imbalance or object size. Until the egg labels are reviewed, egg AP measures agreement with those labels more than the ability to find eggs.
+
+**Larger models do not help.** We also trained YOLO26s and YOLO26m baselines, with no imbalance fix. On val, egg AP50 is 21.9 for YOLO26s and 17.0 for YOLO26m, against 19.9 for YOLO26n, and macro mAP50 is about the same (52.2 and 52.4). On test, YOLO26s egg AP50 is 10.2 (`results/yolo26s/`, `results/yolo26m/`, `results/baseline_yolo26s_*.csv`).
+
+## Limitations
+
+- **Label quality.** The visual judgements in the label check were made by the authors on a sample of 48 boxes, not by an entomologist, and no labels were corrected.
+- **Single seed and few eggs.** Each run was trained once (seed 42). Validation has 143 egg boxes in 45 images and test has 168 in 46, so differences between runs may be within training noise.
+- **One input size, on reduced images.** All runs use 1280 px images; the originals are up to 3072 × 4096 px. SAHI was tested at inference time only, without slice-aided fine-tuning.
+- **Confounds.** R02 sees about 17% more iterations than R00. R04 also removes more than half of the damage boxes and about 14% of the training images.
+- **Test use.** All five runs were scored on test. The best run was chosen on validation alone, and no choice was based on test.
+- **Residual leakage.** Copies are detected from file names only, and the date-grouped sensitivity check was not run.
+- **Scope.** All images come from Ghana. Camera watermarks and robustness to blur, compression or low light were not measured.
+- **Cut for time:** second seeds, the 960 px run, robustness tests, fixes on larger models, focal loss and copy-paste.
+
+## Future work
+
+- **AI-assisted relabelling, then retrain.** Use the trained model and a confident-learning check (such as CLOD, Chachuła et al. 2022) to flag the most likely egg and frass errors. Have someone with FAW field experience review them, starting with the 8 duplicate photos with conflicting labels and the largest egg boxes. Agree on a written rule for what an egg box encloses, then retrain the baseline and the fixes.
+- **Train on tiles from the full-size originals** with slice-aided fine-tuning (Akyon et al. 2022), which gives the model real extra detail.
+- **Stronger evaluation:** second seeds, a TIDE breakdown of egg errors (Bolya et al. 2020), and photos from other regions, including South Africa, before any claim about field use.
+
+## Project journey
+
+[`docs/journey.md`](docs/journey.md) gives the timeline from proposal to results, with the key decisions and why we made them. [`docs/proposal/`](docs/proposal/) has the original proposal. The related-work search is in [`docs/related-work.md`](docs/related-work.md).
+
+## Repository structure
 
 ```
-README.md        this file
-docs/            plan, decisions, meeting notes
-notebooks/       Colab notebooks (baseline, experiments)
-src/             shared code (splits, metrics)
-splits/          published train/val/test file lists
-results/         metrics tables and figures
+README.md            this file
+requirements.txt     Python dependencies
+configs/             training configs: base.yaml plus one override file per run (R00–R04)
+src/                 all code, run from the repo root as python -m src.<module>
+  audit.py, audit_checks.py    data audit
+  split.py                     grouped, stratified split -> splits/split_v1.csv
+  fetch_images.py              download and resize images from the ndjson
+  make_yolo_dataset.py         build the YOLO dataset folder from the split
+  oversample.py                R02 repeat factor sampling
+  undersample.py               R04 frass undersampling
+  train.py                     training for R00–R04 (base config + one override)
+  train_baseline.py            Neo's original baseline training script (YOLO26n/s/m)
+  wandb_utils.py, backfill_wandb.py   Weights & Biases logging (key read from .env)
+  evaluate.py, compare.py      per-class metrics and run comparison tables
+  make_egg_figures.py          figures of egg hits and misses
+  sahi_eval.py                 plain vs sliced inference (SAHI)
+  label_check/                 one-off scripts behind docs/label-check
+notebooks/           Colab notebooks, in order
+  01-data-audit.ipynb   data audit
+  02-split.ipynb        split, images, YOLO dataset
+  03-train.ipynb        train one run
+  04-evaluate.ipynb     evaluate runs and build comparison tables
+  05-sahi-eggs.ipynb    sliced inference on R00 (Colab T4)
+splits/              split_v1.csv (used) and split_v1_dategroups.csv (sensitivity check)
+results/             metrics, plots and comparison tables
+  R00-base/ … R04-frassdown/   val and test metrics, confusion matrices, PR curves
+  yolo26s/, yolo26m/           larger baselines (val)
+  baseline_yolo26{n,s}_{val,test}.csv   Neo's first baseline evaluation
+  comparison_{val,test}.{md,csv}
+  rfs_table.txt, frassdown_table.txt   R02 and R04 dataset tables
+  sahi/                        sliced-inference results
+  label-check/                 egg and frass overlap table
+docs/                notes behind the results
+  journey.md                   timeline and key decisions
+  proposal/                    original proposal and first README
+  imbalance-runs.md            how the runs and the evaluation work (design note)
+  baseline_yolo26n_results.md  baseline results and failure pictures
+  larva_audit.md               why larva works although it is rare
+  label-check/                 egg and frass label check (findings and figures)
+  related-work.md              literature search on egg and frass detection
+  neo-handoff.md               commands used to run R01–R04 on the GPU machine
+  figures/                     sample images and plots used in the docs
+report/              final capstone report
 ```
 
-## Licence
+## Setup and installation
 
-Code: MIT (to confirm). The dataset is CC0, so our splits and models can be released openly.
+Python 3.10 or later. A GPU is needed for training. We used Colab and a local GPU machine.
+
+```bash
+git clone https://github.com/NeoMokono/maize-trio-karaagro.git
+cd maize-trio-karaagro
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip install ultralytics==8.4.220                    # the version every run used
+pip install sahi                                    # only for the SAHI check
+```
+
+Get the dataset export: download the ndjson of KaraAgro AI Maize from the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize) and save it as `data/kara-agro-ai-maize.ndjson`. `data/` is gitignored, because the ndjson holds signed image URLs. The YOLO26n starting weights go in `data/weights/yolo26n.pt`.
+
+## How to reproduce
+
+Run every command from the repo root. The notebooks in `notebooks/` run the same steps on Colab.
+
+**1. Split** (already in the repo; rerun only to check):
+
+```bash
+python -m src.split --ndjson data/kara-agro-ai-maize.ndjson --out splits/split_v1.csv
+```
+
+**2. Images and YOLO dataset** (images are resized to a 1280 px long side):
+
+```bash
+python -m src.fetch_images --ndjson data/kara-agro-ai-maize.ndjson --out <images folder> --split-csv splits/split_v1.csv
+python -m src.make_yolo_dataset --split-csv splits/split_v1.csv --images <images folder> \
+    --ndjson data/kara-agro-ai-maize.ndjson --out data/yolo
+python -m src.oversample  --src data/yolo --out data/yolo_rfs --t 0.3     # R02 only
+python -m src.undersample --src data/yolo --out data/yolo_frassdown      # R04 only
+```
+
+On Windows, add `--copy` to the last two commands (they use symlinks by default).
+
+**3. Train** (one run per command; check the merged settings first with `--dry-run`):
+
+```bash
+python -m src.train configs/R00-base.yaml      --data data/yolo/dataset.yaml            --project runs/imbalance
+python -m src.train configs/R01-mixup.yaml     --data data/yolo/dataset.yaml            --project runs/imbalance
+python -m src.train configs/R02-rfs.yaml       --data data/yolo_rfs/dataset.yaml        --project runs/imbalance
+python -m src.train configs/R03-clspw.yaml     --data data/yolo/dataset.yaml            --project runs/imbalance
+python -m src.train configs/R04-frassdown.yaml --data data/yolo_frassdown/dataset.yaml  --project runs/imbalance
+```
+
+Our R00 is Neo's existing `baseline_yolo26n` run (`src/train_baseline.py`), and `configs/base.yaml` copies its settings. Each run took about 3.5 hours on one GPU.
+
+**4. Evaluate** (always on the plain `data/yolo/dataset.yaml`, also for R02 and R04):
+
+```bash
+python -m src.evaluate --run R01-mixup --weights runs/imbalance/R01-mixup/weights/best.pt \
+    --data data/yolo/dataset.yaml --split val --out results/R01-mixup
+python -m src.compare --results results --split val
+```
+
+Repeat for each run. Then run the same commands once with `--split test`.
+
+**5. Sliced inference (optional, Colab GPU):**
+
+```bash
+python src/sahi_eval.py --weights <R00 best.pt> --data data/yolo/dataset.yaml --split val \
+    --out results_sahi --slices 640 512 --overlap 0.2 --conf 0.01
+```
+
+Model weights and training run folders are not in the repo. They are on the team's shared Drive (`baseline` folder). Training can optionally log to Weights & Biases: put `WANDB_API_KEY` in a `.env` file in the repo root (gitignored).
+
+## Team
+
+- **Hawa Ibrahim**
+- **Neo Mokono**
+- **Dr Olaperi Okuboyejo** (supervisor)
+
+AIMS AI Research Foundations capstone, December 2026.
+
+## License and citation
+
+**Dataset.** The KaraAgro AI Maize Dataset, CC0 1.0, Harvard Dataverse (original source; we downloaded it from the Ultralytics platform), [doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS). Viewer and class statistics: [Dataset Ninja](https://datasetninja.com/kara-agro-ai-maize). Please cite it as:
+
+```bibtex
+@misc{karaagro_maize_2022,
+  author    = {Akogo, Darlington and Samori, Issah and Acquaye, Christabel and Addo, Michael and Amoako, Emmanuel and Ezroa-Cudjoe, Frank and Buaba, Jerry and Seloame, Tatu Nyaku and Mavis, Agyeiwaa and Bright, Hodasi and Kezia, Gyasi-Darko and Ababio, Yao Owusu and Clinton, Darkwa Asare},
+  title     = {The {KaraAgro AI} Maize Dataset},
+  publisher = {Harvard Dataverse},
+  year      = {2022},
+  version   = {V4},
+  doi       = {10.7910/DVN/CXUMDS}
+}
+```
+
+**Code.** License to be confirmed by the team (MIT proposed).
+
+**Key references.** Akyon et al. 2022 (SAHI); Crasto 2024 (class imbalance in YOLO, arXiv:2403.07113); Cui et al. 2019 (class-balanced loss); Gupta et al. 2019 (LVIS, repeat factor sampling); Lin et al. 2017 (focal loss); Oksuz et al. 2021 (imbalance problems in object detection). The full list is in the report.

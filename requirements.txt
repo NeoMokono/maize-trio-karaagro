@@ -7,3 +7,5 @@ matplotlib
 scikit-learn
 pyyaml
 tqdm
+wandb
+python-dotenv
