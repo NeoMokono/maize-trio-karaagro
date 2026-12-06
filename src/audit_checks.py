@@ -1,4 +1,4 @@
-"""Reusable checks for the data audit notebook (notebooks/data-audit.ipynb).
+"""Reusable checks for the data audit notebook (notebooks/01-data-audit.ipynb).
 
 Every function takes the two tables returned by ``src.audit.load_ndjson``:
 
