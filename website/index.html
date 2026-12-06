@@ -59,8 +59,8 @@ nav .brand svg{width:22px;height:22px}
 .sec-head h2{margin:0}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 24px}
-.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
-.stage svg{width:72px;height:72px;margin:0 auto 6px;display:block}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 12px;text-align:center}
+.stage img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-bottom:8px}
 .stage b{display:block;font-family:Unbounded,sans-serif;font-size:15px}
 .stage span{font-size:14px;color:var(--soft)}
 .stage.key{border:2px solid var(--egg)}
@@ -79,7 +79,7 @@ nav .brand svg{width:22px;height:22px}
 .num small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
 .methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .m{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink)}
-.m svg{width:100%;height:84px;margin-bottom:8px}
+.m .ic{width:60px;height:60px;padding:12px;border-radius:50%;background:#111;color:var(--gold);margin-bottom:10px;display:block}
 .m h3{font-size:16px;margin-bottom:6px}
 .m p{font-size:15px;margin:0}
 .m .tag{font-size:13px;color:var(--soft);margin-top:8px}
@@ -202,7 +202,7 @@ footer a{color:var(--gold)}
 <div class="wrap">
 <div>
 <h1>Can a computer spot <b>fall armyworm</b> on maize before it’s too late?</h1>
-<p class="lede">We trained an <span class="g" data-t="ai">AI model</span> on about 16,000 field photos of maize from Ghana. It became good at finding the caterpillars, but it kept missing the eggs. We tried four ways to help it. None worked, and the reason surprised us: the photo labels themselves disagree.</p>
+<p class="lede">We trained an <span class="g" data-t="ai">AI model</span> on about 16,000 field photos of maize from Ghana. It became good at finding the caterpillars, but it kept missing the eggs. We tried four ways to help it. None of them worked, and the reason surprised us: the photo labels themselves disagree.</p>
 <div class="figs">
 <div class="fig1"><b>86</b><span>detection score for caterpillars (out of 100)</span></div>
 <div class="fig1"><b>20</b><span>detection score for eggs: most eggs are missed</span></div>
@@ -251,12 +251,12 @@ footer a{color:var(--gold)}
 <div>
 <h3>The life of the pest, as it shows up in photos</h3>
 <div class="life">
-<div class="stage key"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="34" ry="26" fill="#1f9d55"/><g fill="#f6ecd2" stroke="#c9b98f"><circle cx="32" cy="40" r="6"/><circle cx="44" cy="40" r="6"/><circle cx="38" cy="50" r="6"/><circle cx="50" cy="50" r="6"/><circle cx="26" cy="50" r="6"/></g></svg><b>Eggs</b><span>Small cream clusters. The earliest warning.</span></div>
-<div class="stage"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="34" ry="26" fill="#1f9d55"/><path d="M14 46q8-10 16 0q8-10 16 0q8-10 16 0" fill="none" stroke="#6b4b2a" stroke-width="9" stroke-linecap="round"/><circle cx="66" cy="44" r="6" fill="#3a2614"/></svg><b>Larva</b><span>The caterpillar that does the eating.</span></div>
-<div class="stage"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="34" ry="26" fill="#1f9d55"/><g fill="#c79a5b"><circle cx="28" cy="38" r="3"/><circle cx="36" cy="46" r="4"/><circle cx="46" cy="40" r="3"/><circle cx="52" cy="50" r="4"/><circle cx="30" cy="54" r="3"/><circle cx="42" cy="56" r="2.5"/></g></svg><b>Frass</b><span>Caterpillar droppings: sawdust-like crumbs.</span></div>
-<div class="stage"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="34" ry="26" fill="#1f9d55"/><g fill="var(--bg)"><ellipse cx="28" cy="40" rx="6" ry="4"/><ellipse cx="46" cy="36" rx="5" ry="3"/><ellipse cx="40" cy="52" rx="8" ry="4"/><ellipse cx="58" cy="48" rx="4" ry="3"/></g></svg><b>Leaf damage</b><span>Holes and torn leaves. Easy to see, but late.</span></div>
+<div class="stage key"><img src="assets/img/life-egg.jpg" alt="Close-up of a pale, fluffy cluster on a maize leaf, labelled egg in the dataset"><b>Eggs</b><span>Pale clusters on the leaf. The earliest warning.</span></div>
+<div class="stage"><img src="assets/img/life-larva.jpg" alt="Close-up of a brown striped caterpillar on a maize leaf"><b>Larva</b><span>The caterpillar that does the eating.</span></div>
+<div class="stage"><img src="assets/img/life-frass.jpg" alt="Close-up of sawdust-like brown droppings in the maize funnel"><b>Frass</b><span>Caterpillar droppings: sawdust-like crumbs.</span></div>
+<div class="stage"><img src="assets/img/life-damage.jpg" alt="Close-up of a maize leaf with a row of chewed holes"><b>Leaf damage</b><span>Holes and torn leaves. Easy to see, but late.</span></div>
 </div>
-<p class="note">Notice the trap: eggs and frass can both look like small pale specks on a leaf. That turns out to matter a lot.</p>
+<p class="note">Close-ups from labelled boxes in the dataset. Notice the trap: eggs and frass can both look like small pale specks on a leaf. That turns out to matter a lot.</p>
 </div>
 </div>
 </div></section>
@@ -267,24 +267,24 @@ footer a{color:var(--gold)}
 <div class="cols">
 <div>
 <p><b>Our question:</b> eggs are rare in the training photos. If we rebalance the data so the model pays more attention to eggs, will it find more of them, without getting worse at everything else?</p>
-<p>We used the <a href="https://doi.org/10.7910/DVN/CXUMDS">KaraAgro AI Maize dataset</a>: 16,444 field photos from Ghana, where people drew a <span class="g" data-t="box">box</span> around each thing they saw and gave it a <span class="g" data-t="label">label</span>. The bars show how lopsided it is. For every egg box, there are 37 boxes of leaf damage. That lopsidedness is called <span class="g" data-t="imbalance">class imbalance</span>.</p>
-<p>We taught a fast detector called <span class="g" data-t="yolo">YOLO</span> to find six things. We kept some photos aside for a fair exam, and made sure copies of the same photo never ended up on both sides (<span class="g" data-t="leak">no peeking</span>).</p>
+<p>We used the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">KaraAgro AI Maize dataset</a>, downloaded from the Ultralytics Platform: 16,444 field photos from Ghana, where people drew a <span class="g" data-t="box">box</span> around each thing they saw and gave it a <span class="g" data-t="label">label</span>. The bars show how lopsided the dataset is. For every egg box, there are 37 boxes of leaf damage. That lopsidedness is called <span class="g" data-t="imbalance">class imbalance</span>.</p>
+<p>We taught a fast detector called <span class="g" data-t="yolo">YOLO</span> to find six things. We set some photos aside for a fair exam, and made sure copies of the same photo never ended up on both sides (<span class="g" data-t="leak">no peeking</span>).</p>
 </div>
 <div>
 <h3>How many boxes of each kind are in the photos</h3>
 <div class="bars" id="countBars"></div>
-<p class="note">All 16,444 photos in our split. Eggs are about 1 box in every 90.</p>
+<p class="note">All 16,444 photos in our split. Only about 1 box in every 90 is an egg.</p>
 </div>
 </div>
 <h3 style="margin-top:20px">Four ways to give eggs more attention</h3>
-<p>Each try changed exactly one thing from the <span class="g" data-t="baseline">starting model</span>, so we could tell what caused any change.</p>
+<p>Each attempt changed exactly one thing from the <span class="g" data-t="baseline">starting model</span>, so we could tell what caused any change.</p>
 <div class="methods">
-<div class="m"><svg viewBox="0 0 200 84"><rect x="10" y="8" width="80" height="68" rx="6" fill="#1f9d55"/><rect x="110" y="8" width="80" height="68" rx="6" fill="#ef7d00"/><rect x="60" y="8" width="80" height="68" rx="6" fill="#f6b40e" opacity=".75"/><text x="100" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="#111">+</text></svg><h3>Blend photos (mixup)</h3><p>Lay two photos on top of each other, half see-through, so the model sees more variety.</p><p class="tag">Run R01</p></div>
-<div class="m"><svg viewBox="0 0 200 84"><g fill="#fff" stroke="#111" stroke-width="2"><rect x="14" y="14" width="44" height="56" rx="4"/><rect x="70" y="14" width="44" height="56" rx="4"/></g><g fill="#fff" stroke="#d81b85" stroke-width="3"><rect x="126" y="8" width="44" height="56" rx="4"/><rect x="134" y="16" width="44" height="56" rx="4"/><rect x="142" y="24" width="44" height="56" rx="4"/></g><g fill="#d81b85"><circle cx="164" cy="50" r="5"/><circle cx="174" cy="56" r="5"/></g></svg><h3>Show egg photos more often</h3><p>Like flashcards: the photos with eggs come round about four times as often during practice.</p><p class="tag">Run R02 · <span class="g" data-t="rfs">repeat factor sampling</span></p></div>
-<div class="m"><svg viewBox="0 0 200 84"><path d="M100 10v60" stroke="#111" stroke-width="4"/><path d="M40 30h120" stroke="#111" stroke-width="4"/><path d="M40 30l-22 30h44zM160 30l-22 18h44z" fill="#f6b40e" stroke="#111" stroke-width="3"/><circle cx="40" cy="52" r="8" fill="#d81b85"/><rect x="146" y="38" width="28" height="8" fill="#8c8c8c"/><rect x="80" y="70" width="40" height="8" fill="#111"/></svg><h3>Make egg mistakes cost more</h3><p>When the model gets a rare thing wrong, it is told off more strongly, so it tries harder on those.</p><p class="tag">Run R03 · <span class="g" data-t="clspw">class weighting</span></p></div>
-<div class="m"><svg viewBox="0 0 200 84"><g fill="#ef7d00"><rect x="16" y="20" width="22" height="50"/><rect x="44" y="20" width="22" height="50" opacity=".25"/><rect x="72" y="20" width="22" height="50"/><rect x="100" y="20" width="22" height="50" opacity=".25"/></g><path d="M44 20l22 50M66 20l-22 50M100 20l22 50M122 20l-22 50" stroke="#ce1126" stroke-width="4"/><rect x="150" y="40" width="22" height="30" fill="#d81b85"/></svg><h3>Remove some frass photos</h3><p>Drop many of the photos with only frass, keeping every egg and caterpillar photo. A test of whether eggs and frass get confused.</p><p class="tag">Run R04 · <span class="g" data-t="under">undersampling</span></p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="22" height="22" rx="3"/><rect x="18" y="18" width="22" height="22" rx="3"/></g></svg><h3>Blend photos (mixup)</h3><p>Two photos are laid on top of each other, each half see-through, so the model sees more variety.</p><p class="tag">Run R01</p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 18a15 15 0 0 0-26-4"/><path d="M12 6v8h8"/><path d="M10 30a15 15 0 0 0 26 4"/><path d="M36 42v-8h-8"/></g><circle cx="24" cy="24" r="4.5" fill="currentColor"/></svg><h3>Show egg photos more often</h3><p>Like flashcards: the photos with eggs come round about four times as often during practice.</p><p class="tag">Run R02 · <span class="g" data-t="rfs">repeat factor sampling</span></p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M14 40h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></g></svg><h3>Make egg mistakes cost more</h3><p>When the model gets a rare thing wrong, it is penalised more heavily, so it tries harder on rare things.</p><p class="tag">Run R03 · <span class="g" data-t="clspw">class weighting</span></p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h36L28 24v14l-8 4V24z"/></g></svg><h3>Remove some frass photos</h3><p>Many photos that show only frass are left out, while every egg and caterpillar photo is kept. This tests whether eggs and frass get confused.</p><p class="tag">Run R04 · <span class="g" data-t="under">undersampling</span></p></div>
 </div>
-<p class="note" style="margin-top:14px">Every run used the same settings: YOLO26n, photos at 1,280 pixels, up to 100 rounds of practice, and the same random seed.</p>
+<p class="note" style="margin-top:14px">Every run used the same settings: YOLO26n, photos resized to 1,280 pixels, up to 100 rounds of practice, and the same random seed.</p>
 </div></section>
 <svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
 
@@ -303,8 +303,8 @@ footer a{color:var(--gold)}
 <div class="cols" style="margin-top:36px">
 <div>
 <h3>The clue: caterpillars are just as rare, and they score 86</h3>
-<p>The photos have 1,057 caterpillar boxes for training and only 715 egg boxes. That is a similar amount. Yet caterpillars score about 86 and eggs about 20. If rarity were the problem, caterpillars would struggle too.</p>
-<p>And when we removed frass photos (R04), the model started calling frass “egg”. It found more real eggs, but it also called 100 frass boxes eggs. To the model, the two look like the same thing.</p>
+<p>The photos have 1,057 caterpillar boxes for training and only 715 egg boxes. That is a similar number. Yet caterpillars score about 86 and eggs about 20. If rarity were the problem, caterpillars would struggle too.</p>
+<p>And when we removed frass photos (R04), the model started calling frass ‘egg’. It found more real eggs, but it also labelled 100 frass boxes as eggs. To the model, the two look like the same thing.</p>
 </div>
 <div>
 <h3>Zooming in made it worse</h3>
@@ -344,13 +344,13 @@ footer a{color:var(--gold)}
 <section class="band gold" id="conclusion"><div class="wrap cols">
 <div><h2>What we learned</h2>
 <p style="font-size:19px">The eggs are not missed because they are rare or small. They are missed because the labels for eggs, frass and leaf damage are not consistent. Until the labels are cleaned up, the egg score mostly measures how well the model agrees with mixed-up labels, not how well it finds eggs.</p></div>
-<div><h3>Why a “no” is still useful</h3><p>Many studies report one average score that hides the rare classes. We scored every class separately, so the egg problem could not hide. Our result tells the next team where to spend effort: on better labels first, not on fancier training tricks.</p><p class="note" style="color:#3b2f12">The model is a research prototype. It has not been tested in real fields and should not guide farm decisions on its own.</p></div>
+<div><h3>Why a ‘no’ is still useful</h3><p>Many studies report one average score that hides the rare classes. We scored every class separately, so the egg problem could not hide. Our result tells the next team where to spend effort: on better labels first, not on fancier training tricks.</p><p class="note" style="color:#3b2f12">The model is a research prototype. It has not been tested in real fields and should not guide farm decisions on its own.</p></div>
 </div></section>
 <svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
 
 <section class="band" id="future"><div class="wrap">
 <div class="sec-head"><svg><use href="#s-sankofa"/></svg><h2>What next: fix the labels, then train again</h2></div>
-<p><i>Sankofa</i> means “go back and fetch it”. That is our next step: go back to the labels before going forward with the model.</p>
+<p><i>Sankofa</i> means ‘go back and fetch it’. That is our next step: go back to the labels before going forward with the model.</p>
 <div class="steps">
 <div class="step"><b>1 · Let the AI flag doubts</b><p>Use the trained model and a <span class="g" data-t="cl">confident learning</span> check to list the egg and frass boxes most likely to be wrong.</p></div>
 <div class="step"><b>2 · Ask an expert</b><p>Someone with fall armyworm field experience reviews the flagged boxes, starting with the 8 photos that disagree.</p></div>
@@ -364,7 +364,7 @@ footer a{color:var(--gold)}
 <section class="band" id="samples" style="background:color-mix(in srgb,var(--gold) 12%,var(--bg))"><div class="wrap">
 <div class="sec-head"><svg><use href="#s-nsoromma"/></svg><h2>Photos from the dataset</h2></div>
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px">
-<p style="margin:0">One example of each of the six labels, with the boxes people drew. Tap “Hide boxes” to see the plain photo.</p>
+<p style="margin:0">One example of each of the six labels, with the boxes people drew. Tap ‘Hide boxes’ to see the plain photo.</p>
 <button class="btn" id="boxToggle" type="button" aria-pressed="false">Hide boxes</button>
 </div>
 <div class="legend" id="legend" style="margin-bottom:14px"></div>
@@ -374,7 +374,7 @@ footer a{color:var(--gold)}
 <figure><img src="assets/img/egg_hit_a.jpg" alt="Left: the labelled photo with 3 egg boxes. Right: the model's guesses, 6 egg boxes over the same pale crumbs."><figcaption>A hit: the model finds the egg-labelled areas (right), though its boxes cover much more of the leaf than the labels (left).</figcaption></figure>
 <figure><img src="assets/img/egg_as_frass.jpg" alt="Left: one egg box around a pale cluster. Right: the model draws three frass boxes over it and no egg box."><figcaption>A miss: the label says egg (left, pink). The model calls the same cluster frass (right, orange).</figcaption></figure>
 </div>
-<p class="note" style="margin-top:14px">Photos: KaraAgro AI Maize dataset, KaraAgro AI Foundation with University of Ghana partners, via Harvard Dataverse, CC0 1.0 (public domain).</p>
+<p class="note" style="margin-top:14px">Photos: KaraAgro AI Maize dataset by the KaraAgro AI Foundation with University of Ghana partners (CC0 1.0, public domain), downloaded from the Ultralytics Platform.</p>
 </div></section>
 
 <section class="band" id="glossary"><div class="wrap">
@@ -392,18 +392,13 @@ footer a{color:var(--gold)}
 <div class="person"><svg><use href="#s-mask"/></svg><div><b>Neo Mokono</b><span>Researcher: training runs and experiments</span></div></div>
 <div class="person"><svg><use href="#s-mask"/></svg><div><b>Dr Olaperi Okuboyejo</b><span>Supervisor</span></div></div>
 </div>
-<div class="contact">
+<div class="contact" style="grid-template-columns:minmax(0,1fr)">
 <div>
 <h3>Get in touch</h3>
-<p>Questions, ideas, or field experience with fall armyworm eggs? We would love to hear from you, especially if you can help review labels.</p>
-<p><b>Email:</b> contact details coming soon<br><b>Code and full report:</b> <a href="https://github.com/NeoMokono/maize-trio-karaagro">github.com/NeoMokono/maize-trio-karaagro</a><br><b>Dataset:</b> <a href="https://doi.org/10.7910/DVN/CXUMDS">doi.org/10.7910/DVN/CXUMDS</a></p>
+<p>Questions, ideas or field experience with fall armyworm eggs? We would love to hear from you, especially if you can help review labels.</p>
+<p><b>Hawa Ibrahim:</b> <a href="mailto:hawaibrahim2001@gmail.com">hawaibrahim2001@gmail.com</a><br><b>Neo Mokono:</b> <a href="mailto:neo.mokono@tuks.co.za">neo.mokono@tuks.co.za</a><br><b>Code and full report:</b> <a href="https://github.com/NeoMokono/maize-trio-karaagro">github.com/NeoMokono/maize-trio-karaagro</a><br><b>Dataset we used:</b> <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform: KaraAgro AI Maize</a><br><b>Original dataset:</b> <a href="https://doi.org/10.7910/DVN/CXUMDS">doi.org/10.7910/DVN/CXUMDS</a></p>
 </div>
-<form id="cform">
-<label for="cName">Your name</label><input id="cName" autocomplete="name">
-<label for="cMsg">Message</label><textarea id="cMsg"></textarea>
-<div><button class="btn" type="submit">Copy message</button><span class="copied" id="cOut" aria-live="polite"></span></div>
-<p class="note">This page can’t send email. The button copies your message so you can paste it into an email to the team.</p>
-</form>
+
 </div>
 </div></section>
 </main>
@@ -412,7 +407,7 @@ footer a{color:var(--gold)}
 <footer class="band"><div class="wrap">
 <div>
 <p><b style="color:#fff">Catching armyworm early</b> · mAIze Trio capstone, AIMS AI Research Foundations, December 2026.</p>
-<p>Dataset: Akogo, Samori, Acquaye et al., <i>The KaraAgro AI Maize Dataset</i>, Harvard Dataverse, 2022, <a href="https://doi.org/10.7910/DVN/CXUMDS">doi:10.7910/DVN/CXUMDS</a>, CC0 1.0. Scores are from our validation photos; the full tables, test results and caveats are in the report and the repository.</p>
+<p>Dataset: Akogo, Samori, Acquaye et al., <i>The KaraAgro AI Maize Dataset</i>, Harvard Dataverse, 2022, <a href="https://doi.org/10.7910/DVN/CXUMDS">doi:10.7910/DVN/CXUMDS</a>, CC0 1.0. We used the export on the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform</a>. Scores are from our validation photos; the full tables, test results and caveats are in the report and the repository.</p>
 <p>About the design: the colours come from Ghana’s flag and from kente cloth, woven by Asante and Ewe weavers. The section marks are simplified redrawings of Akan Adinkra symbols.</p>
 </div>
 <div class="adk">
@@ -437,14 +432,14 @@ const RUNS=[
  {id:'R01',name:'Blend photos',s:{egg:18.8,larva:89.1,frass:22.0,damage:31.0,healthy:78.1,streak:78.8},v:'Blending photos helped caterpillars a little, but eggs went slightly down (18.8).'},
  {id:'R02',name:'Eggs more often',s:{egg:11.4,larva:86.7,frass:20.4,damage:29.3,healthy:76.7,streak:78.7},v:'Showing egg photos more often made eggs clearly worse (11.4). Repeating the same few egg photos did not teach the model anything new.'},
  {id:'R03',name:'Costlier mistakes',s:{egg:16.0,larva:87.7,frass:21.7,damage:31.6,healthy:76.5,streak:78.5},v:'Making egg mistakes cost more lowered eggs to 16.0.'},
- {id:'R04',name:'Less frass',s:{egg:11.6,larva:85.6,frass:11.1,damage:23.5,healthy:77.4,streak:78.0},v:'Removing frass photos lowered eggs to 11.6 and halved the frass score: the model began calling frass “egg”.'}];
+ {id:'R04',name:'Less frass',s:{egg:11.6,larva:85.6,frass:11.1,damage:23.5,healthy:77.4,streak:78.0},v:'Removing frass photos lowered eggs to 11.6 and halved the frass score: the model began calling frass ‘egg’.'}];
 const GL={
  ai:['AI model','A computer program that learns patterns from many examples instead of being given fixed rules.'],
  det:['Object detection','Finding things in a photo and drawing a box around each one, with a name for what it is.'],
  box:['Box (bounding box)','A rectangle drawn around one object in a photo, to show where it is.'],
- label:['Label','The name given to a box, such as “egg” or “frass”. People add labels by hand, and the model learns from them.'],
+ label:['Label','The name given to a box, such as ‘egg’ or ‘frass’. People add labels by hand, and the model learns from them.'],
  imbalance:['Class imbalance','When some kinds of thing appear far more often than others in the training photos.'],
- yolo:['YOLO','“You Only Look Once”: a popular, fast family of object detectors. We used the smallest recent version, YOLO26n.'],
+ yolo:['YOLO','‘You Only Look Once’: a popular, fast family of object detectors. We used the smallest recent version, YOLO26n.'],
  leak:['Data leakage','When the exam photos are copies of practice photos, so the model looks better than it really is. We grouped copies together to avoid it.'],
  baseline:['Starting model (baseline)','The model trained with no special fixes. Every fix is compared against it.'],
  ap:['Detection score (AP50)','How well the model finds and correctly names the objects, from 0 to 100. A box counts as correct if it overlaps the hand-drawn box by at least half.'],
@@ -458,8 +453,8 @@ const GL={
  larva:['Larva','The caterpillar stage of the moth, between egg and pupa.'],
  egg:['Egg mass','A cluster of moth eggs laid together on a leaf, often covered in pale scales.'],
  split:['Training, validation and test photos','Practice photos the model learns from, check photos to compare runs, and exam photos used once at the end.'],
- recall:['Recall','Out of all the real objects, the share the model found.'],
- precision:['Precision','Out of all the model’s boxes, the share that were right.'],
+ recall:['Recall','Out of all the real objects, the proportion the model found.'],
+ precision:['Precision','Out of all the model’s boxes, the proportion that were correct.'],
  cl:['Confident learning','A way of using a trained model to spot labels that are probably wrong, so people can check them.']};
 const tip=document.getElementById('tip');
 const show=el=>{const g=GL[el.dataset.t];if(!g)return;tip.innerHTML='<b>'+g[0]+'</b><br>'+g[1];const r=el.getBoundingClientRect();tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.top-h-8;if(y<70)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
@@ -509,10 +504,9 @@ bt.addEventListener('click',()=>{const h=gal.classList.toggle('hide');bt.setAttr
 
 const gl=document.getElementById('gList'),gs=document.getElementById('gSearch');
 const GORDER=Object.keys(GL).sort((a,b)=>GL[a][0].localeCompare(GL[b][0]));
-const drawG=()=>{const q=gs.value.trim().toLowerCase();const items=GORDER.filter(k=>!q||(GL[k][0]+' '+GL[k][1]).toLowerCase().includes(q));gl.innerHTML=items.length?items.map(k=>`<div class="gi"><dt>${GL[k][0]}</dt><dd>${GL[k][1]}</dd></div>`).join(''):'<p>No matching words. Try “egg” or “score”.</p>'};
+const drawG=()=>{const q=gs.value.trim().toLowerCase();const items=GORDER.filter(k=>!q||(GL[k][0]+' '+GL[k][1]).toLowerCase().includes(q));gl.innerHTML=items.length?items.map(k=>`<div class="gi"><dt>${GL[k][0]}</dt><dd>${GL[k][1]}</dd></div>`).join(''):'<p>No matching words. Try ‘egg’ or ‘score’.</p>'};
 gs.addEventListener('input',drawG);drawG();
 
-document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const o=document.getElementById('cOut');const t=`From: ${document.getElementById('cName').value}\n\n${document.getElementById('cMsg').value}`;try{await navigator.clipboard.writeText(t);o.textContent='Copied. Paste it into an email to the team.'}catch(err){o.textContent='Copy is blocked here. Please select and copy your message.'}});
 
 const links=[...document.querySelectorAll('nav a[href^="#"]:not(.brand)')];
 const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
