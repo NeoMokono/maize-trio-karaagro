@@ -1,4 +1,4 @@
-ultralytics
+ultralytics==8.4.220   # the version every run used
 imagehash
 pillow
 numpy
@@ -9,3 +9,5 @@ pyyaml
 tqdm
 wandb
 python-dotenv
+# optional, only for the sliced-inference check (notebooks/05-sahi-eggs.ipynb):
+# sahi

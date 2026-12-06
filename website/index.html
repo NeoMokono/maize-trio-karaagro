@@ -221,8 +221,10 @@ footer a{color:var(--gold)}
 <div class="cols">
 <div>
 <p>Maize feeds millions of families in Ghana. <span class="g" data-t="faw">Fall armyworm</span> is a moth whose caterpillars chew through maize leaves and the growing tip of the plant. It reached West Africa in 2016 and was confirmed in Ghana soon after. It is now one of the biggest threats to maize harvests across sub-Saharan Africa.</p>
+<p><span style="color:red"><b>It matters in South Africa too.</b> Our team is based in South Africa, which grows more maize than any other African country in the USDA’s latest world crop report (about 15 million tonnes a year). Fall armyworm was confirmed there on 3 February 2017, first in Limpopo, and by May 2017 it had been found in eight of the nine provinces. In a survey of 63 small-scale farmers in Limpopo, every one had it in their field, but only 6 in 100 said they scouted their fields for it.</span></p>
 <p>The moth lays its eggs in clusters on the leaves. They hatch within a few days, and the young caterpillars start feeding straight away. By the time a farmer sees ragged holes, the damage is already happening.</p>
 <div class="callout"><b>Why eggs matter.</b> Finding the pest at the egg stage gives a farmer the most time to act, with the least spraying and the least lost crop. A phone camera that could flag eggs early would be a real help in the field.</div>
+<p class="note"><span style="color:red"><b>Why photos from Ghana?</b> We could not find an open, labelled set of fall armyworm photos from South African farms. The Ghanaian KaraAgro photos are free for anyone to use and show all four stages of the pest, so we used them, knowing that South African farms can look different.</span></p>
 </div>
 <div>
 <h3>The life of the pest, as it shows up in photos</h3>
@@ -320,7 +322,7 @@ footer a{color:var(--gold)}
 <section class="band gold" id="conclusion"><div class="wrap cols">
 <div><h2>What we learned</h2>
 <p style="font-size:19px">The eggs are not missed because they are rare or small. They are missed because the labels for eggs, frass and leaf damage are not consistent. Until the labels are cleaned up, the egg score mostly measures how well the model agrees with mixed-up labels, not how well it finds eggs.</p></div>
-<div><h3>Why a ‘no’ is still useful</h3><p>Many studies report one average score that hides the rare classes. We scored every class separately, so the egg problem could not hide. Our result tells the next team where to spend effort: on better labels first, not on fancier training tricks.</p><p class="note" style="color:#3b2f12">The model is a research prototype. It has not been tested in real fields and should not guide farm decisions on its own.</p></div>
+<div><h3>Why a ‘no’ is still useful</h3><p>Many studies report one average score that hides the rare classes. We scored every class separately, so the egg problem could not hide. Our result tells the next team where to spend effort: on better labels first, not on fancier training tricks.</p><p><span style="color:red">That lesson does not depend on the country. A team in South Africa building its own pest detector can reuse our checks and our scoring as they are, and should sort out its labels before anything else.</span></p><p class="note" style="color:#3b2f12">The model is a research prototype. It has not been tested in real fields and should not guide farm decisions on its own.</p></div>
 </div></section>
 <svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
 
@@ -334,6 +336,7 @@ footer a{color:var(--gold)}
 <div class="step"><b>4 · Retrain and retest</b><p>Train the starting model and the four fixes again on the cleaned labels, and see whether eggs finally improve.</p></div>
 </div>
 <p>Also on the list: train on tiles cut from the full-size original photos (ours were shrunk), repeat each run more than once, and test on photos from other regions before any claim about real-world use.</p>
+<div class="callout"><b><span style="color:red">Bringing it home to South Africa.</span></b> <span style="color:red">Our model learned from Ghanaian fields, so it is not ready for South African farms. The next step is to collect and label South African maize photos, with the computer suggesting boxes and a person checking them, working with groups such as the Agricultural Research Council (ARC) and Grain SA. A tool would only ever suggest: an extension officer or trained scout would confirm every call before any advice is given.</span></div>
 </div></section>
 
 <svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
@@ -384,6 +387,7 @@ footer a{color:var(--gold)}
 <div>
 <p><b style="color:#fff">Catching armyworm early</b> · mAIze Trio capstone, AIMS AI Research Foundations, December 2026.</p>
 <p>Dataset: Akogo, Samori, Acquaye et al., <i>The KaraAgro AI Maize Dataset</i>, Harvard Dataverse, 2022, <a href="https://doi.org/10.7910/DVN/CXUMDS">doi:10.7910/DVN/CXUMDS</a>, CC0 1.0. We used the export on the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform</a>. Scores are from our validation photos; the full tables, test results and caveats are in the report and the repository.</p>
+<p><span style="color:red">South African facts: Department of Agriculture, Forestry and Fisheries, <a href="https://www.gov.za/speeches/spodoptera-frugiperda-11-may-2017-0000">fall armyworm status, 11 May 2017</a>; <a href="https://www.ippc.int/en/countries/south-africa/pestreports/2017/02/first-detection-of-fall-army-worm-spodoptera-frugiperda/">IPPC pest report, February 2017</a>; USDA, <a href="https://apps.fas.usda.gov/psdonline/circulars/production.pdf">World Agricultural Production, November 2026</a>; Makgoba et al., <a href="https://doi.org/10.4102/jamba.v13i1.1016">Jàmbá 13(1), 2021</a>; <a href="https://grainsa.co.za/pages/grain-research/fall-armyworm-update">Grain SA fall armyworm update</a>.</span></p>
 <p>About the design: the colours come from Ghana’s flag and from kente cloth, woven by Asante and Ewe weavers. The section marks are simplified redrawings of Akan Adinkra symbols. The maize illustration at the top was generated with Google Gemini.</p>
 </div>
 <div class="adk">
