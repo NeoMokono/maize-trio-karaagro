@@ -7,7 +7,7 @@ How the study went from proposal to results, and the decisions we made along the
 | When | What happened | Where it is |
 |---|---|---|
 | Mid Nov | Proposal: an imbalance study of the FAW classes, with oversampling, focal or class-weighted loss, copy-paste and tiling as candidate fixes | [`proposal/`](proposal/) |
-| 21–22 Nov | Data audit of the Ultralytics ndjson export. The shipped test split has no labels, the shipped split leaks Roboflow copies across splits, and eggs are rare but have the largest boxes | `notebooks/01-data-audit.ipynb`, `src/audit*.py` |
+| 21–22 Nov | Data audit of the ndjson export from the [Ultralytics Platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize), used because the Dataset Ninja links had expired and Harvard Dataverse was giving problems. The shipped test split has no labels, the shipped split leaks Roboflow copies across splits, and eggs are rare but have the largest boxes | `notebooks/01-data-audit.ipynb`, `src/audit*.py` |
 | 22–23 Nov | Our own split, `split_v1`: grouped by filename stem, stratified on all six classes, at least 40 egg images in val and test. Fixed so that val and test match train in image resolution | `src/split.py`, `splits/split_v1.csv`, `notebooks/02-split.ipynb` |
 | 23–24 Nov | All 16,444 split images downloaded, resized to a 1280 px long side and stored on the shared Drive | `src/fetch_images.py`, `src/make_yolo_dataset.py` |
 | 24 Nov | Plan locked: five core runs, one change each, best run picked on val, test used once | Google Doc, "Locked plan" |
