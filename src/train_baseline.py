@@ -18,6 +18,7 @@ import pandas as pd
 from ultralytics import YOLO
 
 from src.split import SEED
+from src.wandb_utils import attach_ultralytics_callbacks, init_run, log_eval
 
 
 def per_class_table(metrics, names: dict[int, str]) -> pd.DataFrame:
@@ -32,24 +33,45 @@ def per_class_table(metrics, names: dict[int, str]) -> pd.DataFrame:
 
 def run(data: str, models: list[str], imgsz: int, epochs: int, batch: int, device: str,
         project: str, results_dir: str, weights_dir: str, seed: int = SEED,
-        skip_train: bool = False) -> None:
-    """project must be absolute: Ultralytics prefixes relative paths with runs/detect/."""
+        skip_train: bool = False, use_wandb: bool = True) -> None:
+    """project must be absolute: Ultralytics prefixes relative paths with runs/detect/.
+
+    With use_wandb, each model gets one wandb run holding the training curves (via the
+    Ultralytics callbacks) and the per-class val/test tables. Without a key in .env the
+    script warns and carries on untracked.
+    """
     project = os.path.abspath(project)
     os.makedirs(results_dir, exist_ok=True)
     for m in models:
-        if not skip_train:
-            model = YOLO(os.path.join(weights_dir, f"{m}.pt"))
-            model.train(data=data, imgsz=imgsz, epochs=epochs, batch=batch, device=device,
-                        project=project, name=f"baseline_{m}", seed=seed, deterministic=True,
-                        patience=30, exist_ok=True)
-        best = YOLO(os.path.join(project, f"baseline_{m}", "weights", "best.pt"))
-        for split in ("val", "test"):
-            met = best.val(data=data, split=split, imgsz=imgsz, batch=batch, device=device,
-                           project=project, name=f"baseline_{m}_{split}", exist_ok=True)
-            df = per_class_table(met, best.names)
-            out = os.path.join(results_dir, f"baseline_{m}_{split}.csv")
-            df.to_csv(out, index=False, float_format="%.4f")
-            print(f"\n{m} on {split}:\n{df.to_string(index=False)}\n-> {out}")
+        wb_run = None
+        if use_wandb:
+            wb_run = init_run(f"baseline_{m}", dict(model=m, data=data, imgsz=imgsz, epochs=epochs,
+                                                    batch=batch, seed=seed, skip_train=skip_train),
+                              tags=["eval-only"] if skip_train else None, save_dir=project)
+        try:
+            if not skip_train:
+                model = YOLO(os.path.join(weights_dir, f"{m}.pt"))
+                if wb_run:
+                    attach_ultralytics_callbacks(model)
+                model.train(data=data, imgsz=imgsz, epochs=epochs, batch=batch, device=device,
+                            project=project, name=f"baseline_{m}", seed=seed, deterministic=True,
+                            patience=30, exist_ok=True)
+            best = YOLO(os.path.join(project, f"baseline_{m}", "weights", "best.pt"))
+            for split in ("val", "test"):
+                met = best.val(data=data, split=split, imgsz=imgsz, batch=batch, device=device,
+                               project=project, name=f"baseline_{m}_{split}", exist_ok=True)
+                df = per_class_table(met, best.names)
+                out = os.path.join(results_dir, f"baseline_{m}_{split}.csv")
+                df.to_csv(out, index=False, float_format="%.4f")
+                print(f"\n{m} on {split}:\n{df.to_string(index=False)}\n-> {out}")
+                if wb_run:
+                    log_eval(wb_run, split, df)
+        except BaseException:
+            if wb_run:
+                wb_run.finish(exit_code=1)
+            raise
+        if wb_run:
+            wb_run.finish()
 
 
 def main():
@@ -66,9 +88,10 @@ def main():
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--skip-train", action="store_true",
                    help="only evaluate best.pt already in --project/baseline_<model>/weights")
+    p.add_argument("--no-wandb", action="store_true", help="do not log to Weights & Biases")
     a = p.parse_args()
     run(a.data, a.models, a.imgsz, a.epochs, a.batch, a.device, a.project, a.results_dir,
-        a.weights_dir, a.seed, a.skip_train)
+        a.weights_dir, a.seed, a.skip_train, use_wandb=not a.no_wandb)
 
 
 if __name__ == "__main__":
