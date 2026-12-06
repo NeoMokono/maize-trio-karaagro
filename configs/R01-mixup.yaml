@@ -1,0 +1,8 @@
+# R01-mixup: base + mixup 0.3 (on top of the default mosaic).
+# Source: Crasto 2024 (arXiv 2403.07113) found mosaic + mixup 0.3 the best augmentation setting.
+# mixup is applied inside mosaic, so it is off for the last close_mosaic = 10 epochs (as is R00's mosaic).
+inherit: base.yaml
+run:
+  id: R01-mixup
+  changes: mixup 0.3
+mixup: 0.3

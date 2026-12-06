@@ -1,0 +1,11 @@
+t = 0.3, seed = 42
+                      class  train_images    f_c   r_c  images_after  actual_x
+          fall armyworm egg           210 0.0183 4.053           850      4.05
+        fall armyworm larva          1015 0.0883 1.844          1926      1.90
+        fall armyworm frass          2357 0.2050 1.210          3427      1.45
+fall armyworm larval damage          3594 0.3125 1.000          5176      1.44
+              healthy maize          3223 0.2803 1.035          3346      1.04
+       maize streak disease          4342 0.3776 1.000          4343      1.00
+
+train images: 11500 -> 13415 (+1915 copies); val and test unchanged (symlinked)
+wrote data/yolo_rfs/dataset.yaml and rfs_manifest.csv

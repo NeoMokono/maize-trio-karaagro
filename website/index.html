@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catching Armyworm Early</title>
+<meta name="description" content="A plain-language guide to the mAIze Trio capstone: teaching a computer to spot fall armyworm on maize photos from Ghana, and what we learned about messy labels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: a warm, proud explainer for farmers, family and classmates, not a paper
+   IDEA   a strip of kente cloth: the page is woven band by band, each section a new strip, Adinkra symbols as section marks
+   PICTURE a maize plant drawn in kente colours with two detection boxes: the caterpillar found (86), the eggs mostly missed (20)
+   COLOUR black and gold fields like the motif poster, Ghana red and green as working colours, white reading ground
+   TYPE   Unbounded for headings (bold, geometric, like stamped Adinkra), Figtree for reading
+   LAYOUT black hero with title across the top and the plant beneath it on wide screens beside the key figures; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#121110);--ink:light-dark(#1b1712,#f4efe4);--soft:light-dark(#5d554a,#bdb4a4);--card:light-dark(#fff,#1d1b18);--line:light-dark(#e6dccb,#34302a);--gold:#f6b40e;--gold2:light-dark(#9a6b00,#f6b40e);--red:#ce1126;--green:#0b7a3e;--green2:light-dark(#0b7a3e,#4fc27f);--black:#111;--orange:#ef7d00;--egg:#d81b85;--frass:#ef7d00;--larva:#ce1126;--damage:#8c8c8c;--healthy:#1f9d55;--streak:#e9c000}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--green2);text-underline-offset:3px}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,60px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.strip{display:block;width:100%;height:30px}
+.strip.thin{height:16px}
+nav{position:sticky;top:0;z-index:20;background:#111;color:#fff;border-bottom:3px solid var(--gold)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:#f4efe4;text-decoration:none;font-weight:600;font-size:15px;padding:14px 10px;border-bottom:3px solid transparent;margin-bottom:-3px}
+nav a:hover,nav a:focus-visible,nav a.on{color:var(--gold);border-color:var(--gold)}
+nav .brand{font-family:Unbounded,sans-serif;color:var(--gold);margin-right:10px;display:flex;align-items:center;gap:8px}
+nav .brand svg{width:22px;height:22px}
+.hero{background:#000;color:#f7f1e3}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{color:#fff}
+.hero h1 b{color:var(--gold);font-weight:800}
+.lede{font-size:19px;color:#e9e1cf}
+.who{font-size:15px;color:#bfb6a3;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig1{border-top:4px solid var(--gold);padding-top:8px}
+.fig1 b{display:block;font:800 clamp(30px,4vw,44px)/1 Unbounded,sans-serif;color:var(--gold)}
+.fig1:nth-child(2) b{color:#ff5a6a}
+.fig1:nth-child(3) b{color:#52d38a}
+.fig1 span{font-size:14px;color:#d9d0bd;display:block;margin-top:6px}
+.plant{width:100%;height:auto;max-height:680px;object-fit:contain}
+.g{border-bottom:2px dotted var(--gold2);cursor:help}
+#tip{position:fixed;z-index:50;max-width:300px;background:#111;color:#fff;border:2px solid var(--gold);padding:10px 12px;border-radius:6px;font-size:15px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .12s}
+#tip b{color:var(--gold)}
+.sec-head{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.sec-head svg{flex:none;width:52px;height:52px;color:var(--gold2)}
+.sec-head h2{margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 24px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 12px;text-align:center}
+.stage img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-bottom:8px}
+.stage b{display:block;font-family:Unbounded,sans-serif;font-size:15px}
+.stage span{font-size:14px;color:var(--soft)}
+.stage.key{border:2px solid var(--egg)}
+.callout{background:#111;color:#f4efe4;border-left:8px solid var(--gold);padding:18px 20px;border-radius:4px;margin:10px 0}
+.callout b{color:var(--gold)}
+.gold{background:var(--gold);color:#111}
+.gold a{color:#111}
+.gold .g{border-color:#111}
+.bars{display:grid;gap:9px;margin:14px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:15px}
+.track{position:relative;height:26px;background:color-mix(in srgb,currentColor 9%,transparent);border-radius:4px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .5s}
+.base{position:absolute;top:-4px;bottom:-4px;width:3px;background:currentColor;border-radius:2px}
+.goal{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed var(--green2)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.num small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink)}
+.m .ic{width:60px;height:60px;padding:12px;border-radius:50%;background:#111;color:var(--gold);margin-bottom:10px;display:block}
+.m h3{font-size:16px;margin-bottom:6px}
+.m p{font-size:15px;margin:0}
+.m .tag{font-size:13px;color:var(--soft);margin-top:8px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid currentColor;background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--gold) 25%,transparent)}
+.btn[aria-pressed=true]{background:#111;color:var(--gold);border-color:#111}
+:root[data-theme=dark] .btn[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}}
+.btn:focus-visible,.g:focus-visible,a:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+#labels .btn[aria-pressed=true]{background:var(--gold);color:#111!important;border-color:var(--gold)}
+.verdict{font-weight:600;min-height:3.2em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.5vw,28px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.photo{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.photo .bx{position:absolute;border:3px solid;border-radius:2px;pointer-events:none;transition:opacity .2s}
+.photo .bx span{position:absolute;left:-3px;top:-3px;transform:translateY(-100%);font:700 12px Figtree,sans-serif;color:#fff;padding:1px 5px;white-space:nowrap}
+.photo .bx.in span{transform:none}
+.hide .bx{opacity:0}
+.dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.dual h3{font-size:16px;margin:10px 0 2px}
+.dual p{font-size:15px;color:var(--soft);margin:0}
+.cnt{font-weight:800;color:var(--ink)}
+.quiz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.q img{aspect-ratio:1;object-fit:cover;width:100%}
+.q .qa{padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+.q .qa .btn{flex:1;padding:6px 8px;font-size:14px}
+.q .res{padding:0 10px 10px;font-size:14px;min-height:2.6em}
+.q.done .qa{display:none}
+.ok{color:var(--green2);font-weight:800}
+.no{color:var(--red);font-weight:800}
+#score{font-family:Unbounded,sans-serif;font-size:20px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s;margin:20px 0}
+.step{background:#111;color:#f4efe4;border-radius:10px;padding:16px;border-top:6px solid var(--gold)}
+.step:nth-child(2){border-color:var(--red)}
+.step:nth-child(3){border-color:var(--green)}
+.step:nth-child(4){border-color:var(--orange)}
+.step b{font-family:Unbounded,sans-serif;display:block;margin-bottom:6px;font-size:16px;color:#fff}
+.step p{font-size:15px;margin:0;color:#ddd5c4}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gal figure{margin:0}
+.gal figcaption{font-size:15px;margin-top:8px}
+.gal figcaption b{font-family:Unbounded,sans-serif;font-size:15px}
+.wide2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.wide2 figure{margin:0}
+.wide2 img{border-radius:8px}
+.wide2 figcaption{font-size:15px;color:var(--soft);margin-top:6px}
+.search{font:16px Figtree,sans-serif;width:min(100%,420px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:16px}
+dl.gloss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0}
+.gi{border-top:1px solid var(--line);padding:12px 0}
+.gi dt{font-weight:800}
+.gi dd{margin:2px 0 0;color:var(--soft);font-size:16px}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.person{background:#111;color:#f4efe4;border-radius:12px;padding:18px;display:flex;gap:14px;align-items:center}
+.person svg{flex:none;width:58px;height:58px}
+.person b{display:block;font-family:Unbounded,sans-serif;font-size:16px;color:#fff}
+.person span{font-size:14px;color:#cfc6b2;display:block}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.contact form{display:grid;gap:10px}
+.contact label{font-weight:600;font-size:15px}
+.contact input,.contact textarea{font:16px Figtree,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.contact textarea{min-height:110px}
+.note{font-size:14px;color:var(--soft)}
+footer{background:#111;color:#cfc6b2;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+footer a{color:var(--gold)}
+.adk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;text-align:center;font-size:13px}
+.adk svg{width:40px;height:40px;color:var(--gold);display:block;margin:0 auto 4px}
+.copied{font-size:14px;color:var(--green2);margin-left:8px}
+@media(max-width:900px){.methods,.steps,.quiz{grid-template-columns:repeat(2,minmax(0,1fr))}.life{grid-template-columns:repeat(2,minmax(0,1fr))}.team{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero .wrap,.cols,.contact,.wide2{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}dl.gloss{grid-template-columns:minmax(0,1fr)}.plant{max-height:420px}}
+@media(max-width:600px){body{font-size:16px}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.fig1 span{font-size:13px}.bar{grid-template-columns:5.6em minmax(0,1fr) 4.4em;font-size:14px}.methods,.steps{grid-template-columns:minmax(0,1fr)}.dual{gap:8px}.adk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.gal,.quiz{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fill{transition:none}.egg-pulse{animation:none!important}}
+.egg-pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+</style>
+</head>
+<body>
+
+<!-- Shared drawings: kente weave tile and Adinkra symbols (simplified redrawings) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<pattern id="kente" width="128" height="32" patternUnits="userSpaceOnUse">
+<rect width="128" height="32" fill="#f6b40e"/>
+<polyline points="0,24 6,8 12,24 18,8 24,24 30,8 36,24" fill="none" stroke="#111" stroke-width="4"/>
+<rect x="36" width="28" height="32" fill="#0b7a3e"/>
+<rect x="40" width="3" height="32" fill="#f6b40e"/><rect x="46" width="3" height="32" fill="#f6b40e"/><rect x="52" width="3" height="32" fill="#f6b40e"/><rect x="58" width="3" height="32" fill="#f6b40e"/>
+<rect x="64" width="8" height="32" fill="#ce1126"/>
+<rect x="72" width="32" height="32" fill="#111"/>
+<rect x="72" width="8" height="8" fill="#f6b40e"/><rect x="88" width="8" height="8" fill="#f6b40e"/><rect x="80" y="8" width="8" height="8" fill="#f6b40e"/><rect x="96" y="8" width="8" height="8" fill="#f6b40e"/><rect x="72" y="16" width="8" height="8" fill="#f6b40e"/><rect x="88" y="16" width="8" height="8" fill="#f6b40e"/><rect x="80" y="24" width="8" height="8" fill="#f6b40e"/><rect x="96" y="24" width="8" height="8" fill="#f6b40e"/>
+<rect x="104" width="6" height="32" fill="#ef7d00"/><rect x="110" width="4" height="32" fill="#ce1126"/><rect x="114" width="14" height="32" fill="#0b7a3e"/>
+<polyline points="114,6 121,16 128,6" fill="none" stroke="#f6b40e" stroke-width="3"/><polyline points="114,20 121,30 128,20" fill="none" stroke="#f6b40e" stroke-width="3"/>
+</pattern>
+<symbol id="s-adinkrahene" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="9"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="27"/></g><circle cx="50" cy="50" r="10" fill="currentColor"/></symbol>
+<symbol id="s-nkyinkyim" viewBox="0 0 100 100"><polyline points="30,6 70,22 30,38 70,54 30,70 70,86 50,96" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-linecap="square"/></symbol>
+<symbol id="s-damedame" viewBox="0 0 100 100"><g fill="currentColor"><rect x="36" y="4" width="28" height="28"/><rect x="4" y="36" width="28" height="28"/><rect x="68" y="36" width="28" height="28"/><rect x="36" y="68" width="28" height="28"/><rect x="40" y="40" width="20" height="20"/></g></symbol>
+<symbol id="s-sankofa" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M50 86C24 66 10 50 14 32 18 16 36 12 46 24"/><path d="M50 86C76 66 90 50 86 32 82 16 64 12 54 24"/><path d="M46 24C40 34 26 30 30 22 33 16 40 20 38 25"/><path d="M54 24C60 34 74 30 70 22 67 16 60 20 62 25"/><path d="M50 86 42 96M50 86 58 96"/></g></symbol>
+<symbol id="s-nsoromma" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7"/><polygon points="50,14 59,40 86,40 64,56 72,82 50,66 28,82 36,56 14,40 41,40" fill="currentColor"/></symbol>
+<symbol id="s-mask" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f6b40e"/><circle cx="50" cy="40" r="16" fill="#111"/><path d="M20 84c6-18 18-26 30-26s24 8 30 26" fill="#111"/></symbol>
+</defs>
+</svg>
+
+<nav aria-label="Sections"><div class="wrap">
+<a class="brand" href="#top"><svg><use href="#s-nsoromma"/></svg>mAIze Trio</a>
+<a href="#problem">The problem</a>
+<a href="#investigation">What we tested</a>
+<a href="#results">Results</a>
+<a href="#labels">The label puzzle</a>
+<a href="#quiz">Quiz</a>
+<a href="#future">What next</a>
+<a href="#samples">Photos</a>
+<a href="#glossary">Glossary</a>
+<a href="#team">Team &amp; contact</a>
+</div></nav>
+
+<header class="hero band" id="top">
+<div class="wrap">
+<div>
+<h1>Can a computer spot <b>fall armyworm</b> on maize before it’s too late?</h1>
+<p class="lede">We trained an <span class="g" data-t="ai">AI model</span> on about 16,000 field photos of maize from Ghana. It became good at finding the caterpillars, but it kept missing the eggs. We tried four ways to help it. None of them worked, and the reason surprised us: the photo labels themselves disagree.</p>
+<div class="figs">
+<div class="fig1"><b>86</b><span>detection score for caterpillars (out of 100)</span></div>
+<div class="fig1"><b>20</b><span>detection score for eggs: most eggs are missed</span></div>
+<div class="fig1"><b>0 of 4</b><span>rebalancing fixes beat the starting model on eggs</span></div>
+</div>
+<p class="who">A capstone project by Hawa Ibrahim and Neo Mokono, supervised by Dr Olaperi Okuboyejo · AIMS AI Research Foundations, December 2026</p>
+</div>
+<img class="plant" src="assets/img/hero-maize.jpg" width="994" height="1100" alt="Illustration of a maize plant under a gold sun, above a kente strip. A solid red box around a caterpillar is labelled larva 86; a dashed purple box around a cluster of eggs is labelled egg? 20.">
+</div>
+</header>
+<svg class="strip" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+
+<main>
+<section class="band" id="problem"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-nkyinkyim"/></svg><h2>The problem: a pest that hides in plain sight</h2></div>
+<div class="cols">
+<div>
+<p>Maize feeds millions of families in Ghana. <span class="g" data-t="faw">Fall armyworm</span> is a moth whose caterpillars chew through maize leaves and the growing tip of the plant. It reached West Africa in 2016 and was confirmed in Ghana soon after. It is now one of the biggest threats to maize harvests across sub-Saharan Africa.</p>
+<p>The moth lays its eggs in clusters on the leaves. They hatch within a few days, and the young caterpillars start feeding straight away. By the time a farmer sees ragged holes, the damage is already happening.</p>
+<div class="callout"><b>Why eggs matter.</b> Finding the pest at the egg stage gives a farmer the most time to act, with the least spraying and the least lost crop. A phone camera that could flag eggs early would be a real help in the field.</div>
+</div>
+<div>
+<h3>The life of the pest, as it shows up in photos</h3>
+<div class="life">
+<div class="stage key"><img src="assets/img/life-egg.jpg" alt="Close-up of a pale, fluffy cluster on a maize leaf, labelled egg in the dataset"><b>Eggs</b><span>Pale clusters on the leaf. The earliest warning.</span></div>
+<div class="stage"><img src="assets/img/life-larva.jpg" alt="Close-up of a brown striped caterpillar on a maize leaf"><b>Larva</b><span>The caterpillar that does the eating.</span></div>
+<div class="stage"><img src="assets/img/life-frass.jpg" alt="Close-up of sawdust-like brown droppings in the maize funnel"><b>Frass</b><span>Caterpillar droppings: sawdust-like crumbs.</span></div>
+<div class="stage"><img src="assets/img/life-damage.jpg" alt="Close-up of a maize leaf with a row of chewed holes"><b>Leaf damage</b><span>Holes and torn leaves. Easy to see, but late.</span></div>
+</div>
+<p class="note">Close-ups from labelled boxes in the dataset. Notice the trap: eggs and frass can both look like small pale specks on a leaf. That turns out to matter a lot.</p>
+</div>
+</div>
+</div></section>
+
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+<section class="band gold" id="investigation"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-damedame"/></svg><h2>What we tested</h2></div>
+<div class="cols">
+<div>
+<p><b>Our question:</b> eggs are rare in the training photos. If we rebalance the data so the model pays more attention to eggs, will it find more of them, without getting worse at everything else?</p>
+<p>We used the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">KaraAgro AI Maize dataset</a>, downloaded from the Ultralytics Platform: 16,444 field photos from Ghana, where people drew a <span class="g" data-t="box">box</span> around each thing they saw and gave it a <span class="g" data-t="label">label</span>. The bars show how lopsided the dataset is. For every egg box, there are 37 boxes of leaf damage. That lopsidedness is called <span class="g" data-t="imbalance">class imbalance</span>.</p>
+<p>We taught a fast detector called <span class="g" data-t="yolo">YOLO</span> to find six things. We set some photos aside for a fair exam, and made sure copies of the same photo never ended up on both sides (<span class="g" data-t="leak">no peeking</span>).</p>
+</div>
+<div>
+<h3>How many boxes of each kind are in the photos</h3>
+<div class="bars" id="countBars"></div>
+<p class="note">All 16,444 photos in our split. Only about 1 box in every 90 is an egg.</p>
+</div>
+</div>
+<h3 style="margin-top:20px">Four ways to give eggs more attention</h3>
+<p>Each attempt changed exactly one thing from the <span class="g" data-t="baseline">starting model</span>, so we could tell what caused any change.</p>
+<div class="methods">
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="22" height="22" rx="3"/><rect x="18" y="18" width="22" height="22" rx="3"/></g></svg><h3>Blend photos (mixup)</h3><p>Two photos are laid on top of each other, each half see-through, so the model sees more variety.</p><p class="tag">Run R01</p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 18a15 15 0 0 0-26-4"/><path d="M12 6v8h8"/><path d="M10 30a15 15 0 0 0 26 4"/><path d="M36 42v-8h-8"/></g><circle cx="24" cy="24" r="4.5" fill="currentColor"/></svg><h3>Show egg photos more often</h3><p>Like flashcards: the photos with eggs come round about four times as often during practice.</p><p class="tag">Run R02 · <span class="g" data-t="rfs">repeat factor sampling</span></p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v32M14 40h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></g></svg><h3>Make egg mistakes cost more</h3><p>When the model gets a rare thing wrong, it is penalised more heavily, so it tries harder on rare things.</p><p class="tag">Run R03 · <span class="g" data-t="clspw">class weighting</span></p></div>
+<div class="m"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h36L28 24v14l-8 4V24z"/></g></svg><h3>Remove some frass photos</h3><p>Many photos that show only frass are left out, while every egg and caterpillar photo is kept. This tests whether eggs and frass get confused.</p><p class="tag">Run R04 · <span class="g" data-t="under">undersampling</span></p></div>
+</div>
+<p class="note" style="margin-top:14px">Every run used the same settings: YOLO26n, photos resized to 1,280 pixels, up to 100 rounds of practice, and the same random seed.</p>
+</div></section>
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+
+<section class="band" id="results"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-adinkrahene"/></svg><h2>Results: none of the fixes helped the eggs</h2></div>
+<div class="cols">
+<div>
+<p>Each number is a <span class="g" data-t="ap">detection score</span> out of 100 on photos the model never practised on. Pick a fix to compare it with the starting model. The black tick is the starting model; the dashed green line on the egg row is the target we set ourselves before we began (+10 points).</p>
+<div class="picker" role="group" aria-label="Choose a run" id="runPick"></div>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div class="legend"><span><i style="background:#111"></i>starting model</span><span><i style="border:2px dashed var(--green2)"></i>egg target</span></div>
+</div>
+<div class="panel"><div class="bars" id="runBars"></div></div>
+</div>
+
+<div class="cols" style="margin-top:36px">
+<div>
+<h3>The clue: caterpillars are just as rare, and they score 86</h3>
+<p>The photos have 1,057 caterpillar boxes for training and only 715 egg boxes. That is a similar number. Yet caterpillars score about 86 and eggs about 20. If rarity were the problem, caterpillars would struggle too.</p>
+<p>And when we removed frass photos (R04), the model started calling frass ‘egg’. It found more real eggs, but it also labelled 100 frass boxes as eggs. To the model, the two look like the same thing.</p>
+</div>
+<div>
+<h3>Zooming in made it worse</h3>
+<p>Maybe eggs are just too small? We tried <span class="g" data-t="sahi">cutting each photo into tiles</span> and looking at each tile up close. The egg score dropped, and plants cut into pieces were harder to recognise.</p>
+<div class="bars" id="sahiBars"></div>
+<p class="note">Egg boxes are actually the largest of the pest boxes (about 3% of the photo), so size was not the issue.</p>
+</div>
+</div>
+</div></section>
+
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+<section class="band" id="labels" style="background:#111;color:#f4efe4"><div class="wrap">
+<div class="sec-head"><svg style="color:var(--gold)"><use href="#s-sankofa"/></svg><h2>The label puzzle: same photo, two answers</h2></div>
+<div class="cols">
+<div>
+<p>So we went back to the source and checked the labels. Some photos appear in the dataset twice, labelled by different people. In <b style="color:var(--gold)">8 photos</b>, one version calls the pale specks <b style="color:#ff9a2e">frass</b> and has no eggs at all. The other version calls the very same specks <b style="color:#ff5cb8">eggs</b>.</p>
+<p>The model was taught both answers for the same pixels. No amount of rebalancing can fix that.</p>
+<p>We also looked closely at 48 egg boxes picked at random. About half held scattered flecks that look just like frass, and about a quarter held nothing clearly visible.</p>
+<div class="picker" id="dualPick" role="group" aria-label="Choose a photo"></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="showDmg" style="width:20px;height:20px"> Also show leaf-damage boxes</label>
+</div>
+<div class="dual" id="dual"></div>
+</div>
+<p class="note" style="color:#bfb6a3;margin-top:16px">These visual checks were made by us, not by an insect expert. The two versions are slightly rotated copies of the same photo.</p>
+</div></section>
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+
+<section class="band" id="quiz"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-damedame"/></svg><h2>Your turn: egg or frass?</h2></div>
+<div class="cols" style="align-items:end;margin-bottom:18px">
+<p>These are close-ups cut from real boxes in the dataset. Decide what each one shows, then see what the label says. If you find it hard, so did the people who labelled them, and so does the model.</p>
+<p><span id="score">0 of 8 answered</span><br><button class="btn" id="qReset" type="button" style="margin-top:8px">Start again</button></p>
+</div>
+<div class="quiz" id="quizGrid"></div>
+</div></section>
+
+<section class="band gold" id="conclusion"><div class="wrap cols">
+<div><h2>What we learned</h2>
+<p style="font-size:19px">The eggs are not missed because they are rare or small. They are missed because the labels for eggs, frass and leaf damage are not consistent. Until the labels are cleaned up, the egg score mostly measures how well the model agrees with mixed-up labels, not how well it finds eggs.</p></div>
+<div><h3>Why a ‘no’ is still useful</h3><p>Many studies report one average score that hides the rare classes. We scored every class separately, so the egg problem could not hide. Our result tells the next team where to spend effort: on better labels first, not on fancier training tricks.</p><p class="note" style="color:#3b2f12">The model is a research prototype. It has not been tested in real fields and should not guide farm decisions on its own.</p></div>
+</div></section>
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+
+<section class="band" id="future"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-sankofa"/></svg><h2>What next: fix the labels, then train again</h2></div>
+<p><i>Sankofa</i> means ‘go back and fetch it’. That is our next step: go back to the labels before going forward with the model.</p>
+<div class="steps">
+<div class="step"><b>1 · Let the AI flag doubts</b><p>Use the trained model and a <span class="g" data-t="cl">confident learning</span> check to list the egg and frass boxes most likely to be wrong.</p></div>
+<div class="step"><b>2 · Ask an expert</b><p>Someone with fall armyworm field experience reviews the flagged boxes, starting with the 8 photos that disagree.</p></div>
+<div class="step"><b>3 · Agree a rule</b><p>Write down exactly what an egg box should hold, and how tight the box should be, so every labeller does the same thing.</p></div>
+<div class="step"><b>4 · Retrain and retest</b><p>Train the starting model and the four fixes again on the cleaned labels, and see whether eggs finally improve.</p></div>
+</div>
+<p>Also on the list: train on tiles cut from the full-size original photos (ours were shrunk), repeat each run more than once, and test on photos from other regions before any claim about real-world use.</p>
+</div></section>
+
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+<section class="band" id="samples" style="background:color-mix(in srgb,var(--gold) 12%,var(--bg))"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-nsoromma"/></svg><h2>Photos from the dataset</h2></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px">
+<p style="margin:0">One example of each of the six labels, with the boxes people drew. Tap ‘Hide boxes’ to see the plain photo.</p>
+<button class="btn" id="boxToggle" type="button" aria-pressed="false">Hide boxes</button>
+</div>
+<div class="legend" id="legend" style="margin-bottom:14px"></div>
+<div class="gal" id="gal"></div>
+<h3 style="margin-top:34px">What the model sees</h3>
+<div class="wide2">
+<figure><img src="assets/img/egg_hit_a.jpg" alt="Left: the labelled photo with 3 egg boxes. Right: the model's guesses, 6 egg boxes over the same pale crumbs."><figcaption>A hit: the model finds the egg-labelled areas (right), though its boxes cover much more of the leaf than the labels (left).</figcaption></figure>
+<figure><img src="assets/img/egg_as_frass.jpg" alt="Left: one egg box around a pale cluster. Right: the model draws three frass boxes over it and no egg box."><figcaption>A miss: the label says egg (left, pink). The model calls the same cluster frass (right, orange).</figcaption></figure>
+</div>
+<p class="note" style="margin-top:14px">Photos: KaraAgro AI Maize dataset by the KaraAgro AI Foundation with University of Ghana partners (CC0 1.0, public domain), downloaded from the Ultralytics Platform.</p>
+</div></section>
+
+<section class="band" id="glossary"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-nkyinkyim"/></svg><h2>Glossary</h2></div>
+<p>Words with a dotted underline on this page show a short meaning when you hover or tap. Here they all are.</p>
+<input class="search" id="gSearch" type="search" placeholder="Search the glossary" aria-label="Search the glossary">
+<dl class="gloss" id="gList"></dl>
+</div></section>
+
+<svg class="strip thin" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+<section class="band" id="team"><div class="wrap">
+<div class="sec-head"><svg><use href="#s-adinkrahene"/></svg><h2>Team and contact</h2></div>
+<div class="team">
+<div class="person"><svg><use href="#s-mask"/></svg><div><b>Hawa Ibrahim</b><span>Researcher: methods, evaluation and write-up</span></div></div>
+<div class="person"><svg><use href="#s-mask"/></svg><div><b>Neo Mokono</b><span>Researcher: training runs and experiments</span></div></div>
+<div class="person"><svg><use href="#s-mask"/></svg><div><b>Dr Olaperi Okuboyejo</b><span>Supervisor</span></div></div>
+</div>
+<div class="contact" style="grid-template-columns:minmax(0,1fr)">
+<div>
+<h3>Get in touch</h3>
+<p>Questions, ideas or field experience with fall armyworm eggs? We would love to hear from you, especially if you can help review labels.</p>
+<p><b>Hawa Ibrahim:</b> <a href="mailto:hawaibrahim2001@gmail.com">hawaibrahim2001@gmail.com</a><br><b>Neo Mokono:</b> <a href="mailto:neo.mokono@tuks.co.za">neo.mokono@tuks.co.za</a><br><b>Code and full report:</b> <a href="https://github.com/NeoMokono/maize-trio-karaagro">github.com/NeoMokono/maize-trio-karaagro</a><br><b>Dataset we used:</b> <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform: KaraAgro AI Maize</a><br><b>Original dataset:</b> <a href="https://doi.org/10.7910/DVN/CXUMDS">doi.org/10.7910/DVN/CXUMDS</a></p>
+</div>
+
+</div>
+</div></section>
+</main>
+
+<svg class="strip" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kente)"/></svg>
+<footer class="band"><div class="wrap">
+<div>
+<p><b style="color:#fff">Catching armyworm early</b> · mAIze Trio capstone, AIMS AI Research Foundations, December 2026.</p>
+<p>Dataset: Akogo, Samori, Acquaye et al., <i>The KaraAgro AI Maize Dataset</i>, Harvard Dataverse, 2022, <a href="https://doi.org/10.7910/DVN/CXUMDS">doi:10.7910/DVN/CXUMDS</a>, CC0 1.0. We used the export on the <a href="https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize">Ultralytics Platform</a>. Scores are from our validation photos; the full tables, test results and caveats are in the report and the repository.</p>
+<p>About the design: the colours come from Ghana’s flag and from kente cloth, woven by Asante and Ewe weavers. The section marks are simplified redrawings of Akan Adinkra symbols. The maize illustration at the top was generated with Google Gemini.</p>
+</div>
+<div class="adk">
+<div><svg><use href="#s-adinkrahene"/></svg>Adinkrahene: greatness</div>
+<div><svg><use href="#s-nkyinkyim"/></svg>Nkyinkyim: adaptability</div>
+<div><svg><use href="#s-damedame"/></svg>Dame-Dame: cleverness</div>
+<div><svg><use href="#s-sankofa"/></svg>Sankofa: learn from the past</div>
+<div><svg><use href="#s-nsoromma"/></svg>Nsoromma: guardianship</div>
+</div>
+</div></footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const C={egg:'#d81b85',frass:'#ef7d00',larva:'#ce1126',damage:'#8c8c8c',healthy:'#1f9d55',streak:'#e9c000'};
+const NAME={egg:'Egg',larva:'Caterpillar',frass:'Frass',damage:'Leaf damage',healthy:'Healthy maize',streak:'Streak disease'};
+const ORDER=['egg','larva','frass','damage','healthy','streak'];
+const COUNTS={egg:1026,larva:1511,frass:15217,damage:38076,healthy:23025,streak:13607};
+const RUNS=[
+ {id:'R00',name:'Starting model',s:{egg:19.9,larva:85.8,frass:21.8,damage:31.7,healthy:77.5,streak:79.7},v:'The starting model finds caterpillars, healthy plants and streak disease well, but eggs only score 19.9.'},
+ {id:'R01',name:'Blend photos',s:{egg:18.8,larva:89.1,frass:22.0,damage:31.0,healthy:78.1,streak:78.8},v:'Blending photos helped caterpillars a little, but eggs went slightly down (18.8).'},
+ {id:'R02',name:'Eggs more often',s:{egg:11.4,larva:86.7,frass:20.4,damage:29.3,healthy:76.7,streak:78.7},v:'Showing egg photos more often made eggs clearly worse (11.4). Repeating the same few egg photos did not teach the model anything new.'},
+ {id:'R03',name:'Costlier mistakes',s:{egg:16.0,larva:87.7,frass:21.7,damage:31.6,healthy:76.5,streak:78.5},v:'Making egg mistakes cost more lowered eggs to 16.0.'},
+ {id:'R04',name:'Less frass',s:{egg:11.6,larva:85.6,frass:11.1,damage:23.5,healthy:77.4,streak:78.0},v:'Removing frass photos lowered eggs to 11.6 and halved the frass score: the model began calling frass ‘egg’.'}];
+const GL={
+ ai:['AI model','A computer program that learns patterns from many examples instead of being given fixed rules.'],
+ det:['Object detection','Finding things in a photo and drawing a box around each one, with a name for what it is.'],
+ box:['Box (bounding box)','A rectangle drawn around one object in a photo, to show where it is.'],
+ label:['Label','The name given to a box, such as ‘egg’ or ‘frass’. People add labels by hand, and the model learns from them.'],
+ imbalance:['Class imbalance','When some kinds of thing appear far more often than others in the training photos.'],
+ yolo:['YOLO','‘You Only Look Once’: a popular, fast family of object detectors. We used the smallest recent version, YOLO26n.'],
+ leak:['Data leakage','When the exam photos are copies of practice photos, so the model looks better than it really is. We grouped copies together to avoid it.'],
+ baseline:['Starting model (baseline)','The model trained with no special fixes. Every fix is compared against it.'],
+ ap:['Detection score (AP50)','How well the model finds and correctly names the objects, from 0 to 100. A box counts as correct if it overlaps the hand-drawn box by at least half.'],
+ rfs:['Repeat factor sampling','Showing photos that contain rare things more often during training.'],
+ clspw:['Class weighting','Giving mistakes on rare things a bigger penalty during training.'],
+ under:['Undersampling','Leaving out some photos of a very common thing, to even out the numbers.'],
+ mix:['Mixup','Blending two training photos into one, to add variety.'],
+ sahi:['Sliced inference (SAHI)','Cutting a photo into overlapping tiles, looking at each tile up close, then joining the results.'],
+ faw:['Fall armyworm','A moth (Spodoptera frugiperda) whose caterpillars feed on maize. Native to the Americas, it spread to Africa in 2016.'],
+ frass:['Frass','Caterpillar droppings. On maize it looks like pale or brown sawdust-like crumbs.'],
+ larva:['Larva','The caterpillar stage of the moth, between egg and pupa.'],
+ egg:['Egg mass','A cluster of moth eggs laid together on a leaf, often covered in pale scales.'],
+ split:['Training, validation and test photos','Practice photos the model learns from, check photos to compare runs, and exam photos used once at the end.'],
+ recall:['Recall','Out of all the real objects, the proportion the model found.'],
+ precision:['Precision','Out of all the model’s boxes, the proportion that were correct.'],
+ cl:['Confident learning','A way of using a trained model to spot labels that are probably wrong, so people can check them.']};
+const tip=document.getElementById('tip');
+const show=el=>{const g=GL[el.dataset.t];if(!g)return;tip.innerHTML='<b>'+g[0]+'</b><br>'+g[1];const r=el.getBoundingClientRect();tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.top-h-8;if(y<70)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
+const hide=()=>{tip.style.opacity=0};
+document.querySelectorAll('.g').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide);el.addEventListener('click',e=>{e.stopPropagation();show(el)})});
+document.addEventListener('click',hide);addEventListener('scroll',hide,{passive:true});
+
+const row=(lab,pct,val,col,extra='',sub='')=>`<div class="bar"><span>${lab}</span><div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div>${extra}</div><span class="num">${val}${sub?'<small>'+sub+'</small>':''}</span></div>`;
+const mx=Math.max(...Object.values(COUNTS));
+document.getElementById('countBars').innerHTML=ORDER.map(k=>row(NAME[k],Math.max(.8,COUNTS[k]/mx*100),COUNTS[k].toLocaleString('en'),C[k])).join('');
+
+const pick=document.getElementById('runPick'),rb=document.getElementById('runBars'),vd=document.getElementById('verdict');
+pick.innerHTML=RUNS.map((r,i)=>`<button class="btn" type="button" data-i="${i}" aria-pressed="${i===0}">${r.id} · ${r.name}</button>`).join('');
+const drawRun=i=>{const r=RUNS[i],b=RUNS[0].s;
+ rb.innerHTML=ORDER.map(k=>{const d=+(r.s[k]-b[k]).toFixed(1);const sub=i?(d>0?'+':'')+d:'';const goal=k==='egg'?`<div class="goal" style="left:${b.egg+10}%"></div>`:'';return row(NAME[k],r.s[k],r.s[k].toFixed(1),C[k],`<div class="base" style="left:calc(${b[k]}% - 1px)"></div>`+goal,sub)}).join('');
+ vd.textContent=r.v;pick.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.i==i))};
+pick.addEventListener('click',e=>{const t=e.target.closest('button');if(t)drawRun(+t.dataset.i)});
+drawRun(0);
+
+document.getElementById('sahiBars').innerHTML=[['Whole photo',19.5],['Big tiles',16.9],['Small tiles',15.9]].map(([l,v],i)=>row(l,v*2,v.toFixed(1),i?'#a3176b':C.egg)).join('')+'<p class="note" style="margin:0">Egg score, bar scaled to 50 so the drop is visible.</p>';
+
+const S={"larva":{"w":900,"h":675,"b":[["larva",0.5645,0.0504,0.3894,0.6671]]},"egg":{"w":900,"h":675,"b":[["egg",0.6289,-0.0002,0.3177,0.355],["egg",0.4889,0.4313,0.3424,0.3052],["egg",0.4577,0.784,0.0937,0.2057],["damage",0.3488,0.7341,0.1278,0.2656],["damage",0.3986,0.4833,0.1076,0.1039],["damage",0.3443,0.6118,0.2024,0.1247],["damage",0.3442,0.2281,0.243,0.274]]},"frass":{"w":675,"h":900,"b":[["frass",0.1611,0.0495,0.8234,0.8676]]},"damage":{"w":675,"h":900,"b":[["damage",0.5771,0.0723,0.4227,0.3172],["damage",0.3718,0.5165,0.3426,0.181],["damage",0.2378,0.7554,0.3871,0.2444]]},"healthy":{"w":675,"h":900,"b":[["healthy",0.0147,0.0614,0.7157,0.9384]]},"streak":{"w":675,"h":900,"b":[["streak",-0.0002,0.0082,0.9679,0.9915]]},"dual-a1":{"w":675,"h":900,"b":[["frass",0.2975,0.3313,0.3229,0.2553],["frass",0.7731,0.6118,0.1556,0.2559],["frass",0.209,0.7241,0.44,0.2353],["damage",0.5765,0.3337,0.2259,0.1245],["damage",0.3376,0.2124,0.2233,0.1836],["damage",0.2692,0.3362,0.1035,0.0766],["damage",0.4189,0.4873,0.11,0.0673],["damage",0.8327,0.5517,0.1028,0.0976],["damage",0.7269,0.5722,0.0957,0.1006],["damage",0.6803,0.6943,0.108,0.0752],["damage",0.664,0.6152,0.0963,0.0878],["damage",0.6474,0.5288,0.1061,0.0937],["damage",0.557,0.5083,0.1361,0.1709],["damage",0.3857,0.5107,0.2624,0.2246],["damage",0.6722,0.7844,0.0696,0.0483]]},"dual-a2":{"w":675,"h":900,"b":[["egg",0.501,0.3381,0.11,0.0766],["egg",0.5817,0.4526,0.0683,0.0556],["egg",0.6061,0.3298,0.0208,0.0239],["damage",0.2344,0.0,0.5195,0.3916],["damage",0.567,0.2405,0.3815,0.5132],["damage",0.377,0.4624,0.375,0.3535]]},"dual-b1":{"w":675,"h":900,"b":[["frass",0.0003,0.3476,0.3079,0.1601],["frass",0.0111,0.0498,0.1523,0.1152],["frass",0.2708,0.3144,0.1224,0.0722],["frass",-0.0,0.5005,0.3268,0.1182],["frass",0.4053,0.4485,0.3118,0.1411],["frass",0.2936,0.3958,0.1432,0.1362],["damage",0.8708,0.1948,0.1178,0.0996],["damage",0.8763,0.2995,0.1028,0.0835],["damage",0.9173,0.4067,0.0534,0.0537],["damage",0.7031,0.3955,0.0924,0.0732],["damage",0.5156,0.3577,0.1054,0.0708],["damage",0.568,0.5271,0.0293,0.0268],["damage",0.4912,0.5249,0.0618,0.0469],["damage",0.0003,0.499,0.1439,0.0673],["damage",0.1533,0.5329,0.0814,0.0385],["damage",0.2044,0.5048,0.1028,0.0537],["damage",0.2985,0.5132,0.0227,0.0215],["damage",0.1738,0.4763,0.0208,0.02],["damage",-0.0,0.4631,0.2096,0.0385],["damage",0.0752,0.3161,0.1387,0.0718],["damage",0.4167,0.4614,0.0651,0.042],["damage",0.374,0.4798,0.084,0.0444]]},"dual-b2":{"w":675,"h":900,"b":[["egg",0.1999,0.4057,0.108,0.0908],["egg",0.0,0.4104,0.2357,0.1626],["egg",0.3011,0.4287,0.1048,0.084],["egg",0.5072,0.437,0.0833,0.0537],["egg",0.5856,0.3987,0.097,0.0541],["egg",0.4599,0.4343,0.0709,0.0473],["damage",0.3831,0.4961,0.4811,0.1797],["damage",0.6608,0.0,0.2929,0.3271]]}};
+const photo=(key,filter,alt)=>{const s=S[key];return `<div class="photo" style="aspect-ratio:${s.w}/${s.h}"><img src="assets/img/${key}.jpg" alt="${alt}" style="width:100%;height:100%;object-fit:cover">`+s.b.filter(b=>filter(b[0])).map(([c,x,y,w,h])=>{x=Math.max(0,x);y=Math.max(0,y);return `<div class="bx${y<.06?' in':''}" style="left:${x*100}%;top:${y*100}%;width:${Math.min(w,1-x)*100}%;height:${Math.min(h,1-y)*100}%;border-color:${C[c]}"><span style="background:${C[c]}">${c}</span></div>`}).join('')+'</div>'};
+
+const DUAL=[{a:'dual-a1',b:'dual-a2',n:'Photo A'},{a:'dual-b1',b:'dual-b2',n:'Photo B'}];
+const dp=document.getElementById('dualPick'),dv=document.getElementById('dual'),sd=document.getElementById('showDmg');let di=0;
+dp.innerHTML=DUAL.map((d,i)=>`<button class="btn" style="color:#f4efe4" type="button" data-i="${i}" aria-pressed="${i===0}">${d.n}</button>`).join('');
+const cnt=(k,c)=>S[k].b.filter(b=>b[0]===c).length;
+const drawDual=()=>{const d=DUAL[di],f=c=>c!=='damage'||sd.checked;
+ dv.innerHTML=[[d.a,'Version 1'],[d.b,'Version 2']].map(([k,t])=>`<div>${photo(k,f,t+' of the same maize photo with its labelled boxes')}<h3>${t}</h3><p style="color:#cfc6b2"><span class="cnt" style="color:#ff5cb8">${cnt(k,'egg')} egg</span> · <span class="cnt" style="color:#ff9a2e">${cnt(k,'frass')} frass</span> · ${cnt(k,'damage')} damage</p></div>`).join('');
+ dp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.i==di))};
+dp.addEventListener('click',e=>{const t=e.target.closest('button');if(t){di=+t.dataset.i;drawDual()}});
+sd.addEventListener('change',drawDual);drawDual();
+
+const QZ=[[1,'egg'],[12,'frass'],[4,'egg'],[15,'frass'],[8,'egg'],[10,'frass'],[3,'egg'],[14,'frass']];
+const qg=document.getElementById('quizGrid'),sc=document.getElementById('score');let ans={};
+const drawQuiz=()=>{qg.innerHTML=QZ.map(([n,a],i)=>`<div class="q" data-i="${i}"><img src="assets/img/quiz${n}.jpg" alt="Close-up number ${i+1} from a labelled box"><div class="qa"><button class="btn" type="button" data-g="egg">Egg</button><button class="btn" type="button" data-g="frass">Frass</button></div><div class="res"></div></div>`).join('');ans={};score()};
+const score=()=>{const n=Object.keys(ans).length,ok=Object.values(ans).filter(Boolean).length;sc.textContent=n<QZ.length?`${n} of ${QZ.length} answered · ${ok} match the label`:`You matched ${ok} of ${QZ.length} labels. Specks like these are exactly what the labellers disagreed on.`};
+qg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.closest('.q'),i=+q.dataset.i,a=QZ[i][1],m=b.dataset.g===a;ans[i]=m;q.classList.add('done');q.querySelector('.res').innerHTML=`<span class="${m?'ok':'no'}">${m?'Match.':'Not quite.'}</span> The label says <b style="color:${C[a]}">${a}</b>.`;score()});
+document.getElementById('qReset').addEventListener('click',drawQuiz);drawQuiz();
+
+const SAMP=[['larva','One clear caterpillar per box. The model scores about 86.'],['egg','Egg boxes drawn around pale specks and chewed leaf.'],['frass','Sawdust-like droppings in the leaf funnel.'],['damage','Holes chewed in the leaves.'],['healthy','A healthy maize leaf.'],['streak','Maize streak: a virus that leaves pale stripes.']];
+document.getElementById('legend').innerHTML=ORDER.map(k=>`<span><i style="background:${C[k]}"></i>${NAME[k]}</span>`).join('');
+document.getElementById('gal').innerHTML=SAMP.map(([k,t])=>`<figure>${photo(k,()=>true,NAME[k]+' example photo with labelled boxes')}<figcaption><b>${NAME[k]}</b><br>${t}</figcaption></figure>`).join('');
+const bt=document.getElementById('boxToggle'),gal=document.getElementById('gal');
+bt.addEventListener('click',()=>{const h=gal.classList.toggle('hide');bt.setAttribute('aria-pressed',h);bt.textContent=h?'Show boxes':'Hide boxes'});
+
+const gl=document.getElementById('gList'),gs=document.getElementById('gSearch');
+const GORDER=Object.keys(GL).sort((a,b)=>GL[a][0].localeCompare(GL[b][0]));
+const drawG=()=>{const q=gs.value.trim().toLowerCase();const items=GORDER.filter(k=>!q||(GL[k][0]+' '+GL[k][1]).toLowerCase().includes(q));gl.innerHTML=items.length?items.map(k=>`<div class="gi"><dt>${GL[k][0]}</dt><dd>${GL[k][1]}</dd></div>`).join(''):'<p>No matching words. Try ‘egg’ or ‘score’.</p>'};
+gs.addEventListener('input',drawG);drawG();
+
+
+const links=[...document.querySelectorAll('nav a[href^="#"]:not(.brand)')];
+const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)secObs.observe(s)});
+}
+</script>
+</body>
+</html>

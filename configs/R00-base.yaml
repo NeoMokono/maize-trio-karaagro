@@ -1,0 +1,3 @@
+# R00-base: base.yaml unchanged. This run already exists: Neo's baseline_yolo26n
+# (runs/detect/runs/baseline/baseline_yolo26n on his machine). Evaluate its best.pt; do not retrain.
+inherit: base.yaml

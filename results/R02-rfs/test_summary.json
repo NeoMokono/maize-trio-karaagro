@@ -1,0 +1,22 @@
+{
+  "run": "R02-rfs",
+  "split": "test",
+  "weights": "/home/neobotlhale/maize-trio-karaagro/runs/imbalance/R02-rfs/weights/best.pt",
+  "data": "/home/neobotlhale/maize-trio-karaagro/data/yolo/dataset.yaml",
+  "settings": {
+    "imgsz": 1280,
+    "batch": 16,
+    "conf": 0.001,
+    "iou": 0.7,
+    "cm_conf": 0.25,
+    "bootstrap": 1000,
+    "seed": 42,
+    "precision_target": 0.5
+  },
+  "ultralytics": "8.4.220",
+  "mAP50": 0.4916557138189243,
+  "mAP50_95": 0.25682770536634275,
+  "check_ap50_matches_ultralytics": true,
+  "check_max_abs_diff": 0.0,
+  "images_evaluated": 2467
+}
