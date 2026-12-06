@@ -1,5 +1,7 @@
 # Imbalance runs and evaluation (R00 to R03)
 
+> **Note (6 Dec).** This is the design note from 27 Nov, written before any real training. Some details changed on 29 Nov: all runs now use the baseline's settings (YOLO26n, 1280 px, 100 epochs, patience 30, optimizer auto; see `configs/base.yaml`), and R04 frass undersampling was added (`src/undersample.py`). The descriptions of R01 to R03 and of the evaluation still hold. Results are in the main [README](../README.md).
+
 Code for the four core runs in the locked plan (Google Doc, "Experiments" and "Shared settings" tabs) and for evaluating them. Tested end to end on a tiny synthetic dataset on CPU (27 Nov), not yet on the real data or a GPU.
 
 ## Files and branches

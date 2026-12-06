@@ -17,11 +17,11 @@ Model: yolo26n baseline, `split_v1`, val set (231 larva boxes in 218 images, 143
 2. **Near-duplicate leak.** I hashed (perceptual hash, 256 bits) every larva image and compared val/test to the nearest train image. The median distance is 100 of 256 bits, and <1% are within 40 bits. No groups span splits. I found no leak, and the egg images look the same way (median 104).
 3. **Camera or format shortcut.** Larva rate varies by image size (23% of 2448×3264 images have larva, 0% of 3024×4032), so camera is a mild signal. It is not a clean shortcut: no single format identifies larva.
 4. **Context.** 82% of larva images also contain larval damage boxes. This is not enough to explain 0.79 precision on a class with 1 box per image.
-5. **Looking at the images** (`results/larva_examples.png`). Larvae are a single brown caterpillar against green leaf, usually a close-up in the whorl. The boxes are tight and consistent. Egg boxes in the same sheet are large and loose, drawn over frass or damaged leaf patches, with no clearly visible egg mass inside. That is my impression from four images, not a measurement.
+5. **Looking at the images** (`figures/larva_examples.png`). Larvae are a single brown caterpillar against green leaf, usually a close-up in the whorl. The boxes are tight and consistent. Egg boxes in the same sheet are large and loose, drawn over frass or damaged leaf patches, with no clearly visible egg mass inside. That is my impression from four images, not a measurement.
 
 ## Examples
 
-`results/larva_examples.png`. Green box is the larva label, red is the egg label, white is other classes. Image names are in `data/yolo/images/val/`.
+`figures/larva_examples.png`. Green box is the larva label, red is the egg label, white is other classes. Image names are in `data/yolo/images/val/`.
 
 - **Larva, detected (row 1 and row 2 col 1):** `ds__1623273141726_jpg.rf.377903ab…`, `ds__1624202432244__3ff6914583`, `ds__1631345378032__5ca99b6175`, `ds__1636094857225__353d4a3017`, `ds__1624272863396__ea1f2b91b7`.
 - **Larva, missed (row 2 cols 2–4):** `ds__1625908256537__ac24bd0dfc` (tiny, at a leaf junction), `ds__877083F4-…-22_54_56_jpeg.rf.3cb770eb…` (small, partly hidden), `ds__1636094352676__eda6f11379`.
