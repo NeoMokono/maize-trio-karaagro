@@ -1,3 +1,11 @@
+<p align="center"><img src="docs/assets/kente-banner.svg" alt="Catching fall armyworm early: a YOLO class-imbalance study on the KaraAgro AI Maize dataset, by mAIze Trio" width="100%"></p>
+
+<p align="center">
+  <a href="https://neomokono.github.io/maize-trio-karaagro/"><img src="https://img.shields.io/badge/View%20the%20website-plain--language%20guide-F6B40E?style=for-the-badge&labelColor=111111" alt="View the website"></a>
+  <a href="https://doi.org/10.7910/DVN/CXUMDS"><img src="https://img.shields.io/badge/data-CC0%201.0-0B7A3E?style=for-the-badge&labelColor=111111" alt="Dataset licence: CC0 1.0"></a>
+  <a href="#key-results"><img src="https://img.shields.io/badge/model-YOLO26n-CE1126?style=for-the-badge&labelColor=111111" alt="Model: YOLO26n"></a>
+</p>
+
 # Class imbalance in a fall armyworm detector
 
 **A YOLO study on the KaraAgro AI Maize dataset.** AIMS AI Research Foundations capstone, team mAIze Trio.
@@ -6,7 +14,11 @@ Can a small object detector catch fall armyworm early, at the egg and larva stag
 
 **Short answer.** Larvae, yes: about 86 AP50 and 90% recall at precision 0.5 on test. Eggs, no. No fix raised egg AP50 above the baseline (val 19.9, test 9.9), so the main hypothesis is not supported. A sliced-inference test and a check of the labels suggest that the limit is inconsistent egg, frass and damage labels, not class imbalance or object size.
 
+**New to the project?** Start with the [project website](https://neomokono.github.io/maize-trio-karaagro/): a plain-language, interactive guide to the problem, what we tested and what we found, with a glossary and an egg-or-frass quiz.
+
 > The model is a research prototype. It has not been validated in the field and must not be used for farm decisions without agronomic oversight.
+
+<img src="docs/assets/kente-strip.svg" alt="" width="100%">
 
 ## Contents
 
@@ -21,6 +33,7 @@ Can a small object detector catch fall armyworm early, at the egg and larva stag
 - [Repository structure](#repository-structure)
 - [Setup and installation](#setup-and-installation)
 - [How to reproduce](#how-to-reproduce)
+- [Project website](#project-website)
 - [Team](#team)
 - [License and citation](#license-and-citation)
 
@@ -102,6 +115,8 @@ All runs fine-tune a COCO-pretrained **YOLO26n** with Ultralytics 8.4.220. They 
 - **Sliced inference (SAHI)** on R00 (`notebooks/05-sahi-eggs.ipynb`, `src/sahi_eval.py`) tests whether eggs are missed because they are too small.
 - **An egg and frass label check** (`docs/label-check/`) looks at duplicate photos, box sizes and egg crops.
 
+<img src="docs/assets/kente-strip.svg" alt="" width="100%">
+
 ## Key results
 
 Full tables: [`results/comparison_val.md`](results/comparison_val.md) and [`results/comparison_test.md`](results/comparison_test.md).
@@ -159,6 +174,8 @@ What the results show:
 
 [`docs/journey.md`](docs/journey.md) gives the timeline from proposal to results, with the key decisions and why we made them. [`docs/proposal/`](docs/proposal/) has the original proposal. The related-work search is in [`docs/related-work.md`](docs/related-work.md).
 
+<img src="docs/assets/kente-strip.svg" alt="" width="100%">
+
 ## Repository structure
 
 ```
@@ -205,6 +222,8 @@ docs/                notes behind the results
   neo-handoff.md               commands used to run R01–R04 on the GPU machine
   figures/                     sample images and plots used in the docs
 report/              final capstone report
+website/            plain-language project website (GitHub Pages)
+.github/workflows/  pages.yml deploys website/ to GitHub Pages
 ```
 
 ## Setup and installation
@@ -274,6 +293,14 @@ python src/sahi_eval.py --weights <R00 best.pt> --data data/yolo/dataset.yaml --
 ```
 
 Model weights and training run folders are not in the repo. They are on the team's shared Drive (`baseline` folder). Training can optionally log to Weights & Biases: put `WANDB_API_KEY` in a `.env` file in the repo root (gitignored).
+
+## Project website
+
+A plain-language, interactive version of this project for non-specialist readers is published at **[neomokono.github.io/maize-trio-karaagro](https://neomokono.github.io/maize-trio-karaagro/)**. It covers the problem, the four fixes in simple terms, the results, the egg and frass label puzzle (with a quiz), future work, sample photos with their labels, and a glossary.
+
+The site lives in [`website/`](website/). It is a single static page with no build step: open `website/index.html` in a browser to preview it. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys it to GitHub Pages on every push to `dev` or `main` that changes `website/`. The design uses the colours of Ghana's flag and kente cloth, with simplified Adinkra symbols.
+
+<img src="docs/assets/kente-strip.svg" alt="" width="100%">
 
 ## Team
 
