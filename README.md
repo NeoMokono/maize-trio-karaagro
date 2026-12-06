@@ -32,7 +32,7 @@ A model that scores well on average but overlooks eggs gives false reassurance: 
 
 ## Dataset
 
-[KaraAgro AI Maize](https://doi.org/10.7910/DVN/CXUMDS): field photographs of maize from Ghana with bounding-box labels, released under CC0 1.0. We used the Ultralytics ndjson export (16,543 images, 92,932 boxes).
+[KaraAgro AI Maize](https://doi.org/10.7910/DVN/CXUMDS): field photographs of maize from Ghana with bounding-box labels, released under CC0 1.0. We downloaded it from the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize) as an ndjson export (16,543 images, 92,932 boxes).
 
 **Audit findings** (`notebooks/01-data-audit.ipynb`, `src/audit*.py`):
 
@@ -58,7 +58,8 @@ A model that scores well on average but overlooks eggs gives false reassurance: 
 
 **Data access.** The images and labels are not in this repository. The dataset is released under **CC0 1.0** (public domain; checked on its Harvard Dataverse record, version 4), so it can be shared freely.
 
-- **Original source:** [Harvard Dataverse, doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS). We used the Ultralytics ndjson export linked from the [AIMS capstone dataset page](https://capstone.aims.ac.za/datasets/karaagro-maize/).
+- **Where we got it:** the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize), as an ndjson export with labels and signed image URLs. We used this copy because the Dataset Ninja Dropbox links had expired and the Harvard Dataverse site was not working reliably when we downloaded the data.
+- **Original source and licence:** [Harvard Dataverse, doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS), the record to cite. The dataset is also listed on the [AIMS capstone dataset page](https://capstone.aims.ac.za/datasets/karaagro-maize/).
 - **Our copy:** the 16,444 images of `split_v1`, resized to a 1280 px long side, plus the ndjson, are in the team's [shared Drive folder](https://drive.google.com/drive/folders/1Nko5z48MaMwqo0YdY5t8PxItqDCuYsOv) (`DATASETS/data`). Access is on request.
 - **To rebuild it yourself:** run `src/fetch_images.py` (see [How to reproduce](#how-to-reproduce)).
 
@@ -219,7 +220,7 @@ pip install ultralytics==8.4.220                    # the version every run used
 pip install sahi                                    # only for the SAHI check
 ```
 
-Get the dataset export: download the Ultralytics ndjson of KaraAgro AI Maize and save it as `data/kara-agro-ai-maize.ndjson`. `data/` is gitignored, because the ndjson holds signed image URLs. The YOLO26n starting weights go in `data/weights/yolo26n.pt`.
+Get the dataset export: download the ndjson of KaraAgro AI Maize from the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize) and save it as `data/kara-agro-ai-maize.ndjson`. `data/` is gitignored, because the ndjson holds signed image URLs. The YOLO26n starting weights go in `data/weights/yolo26n.pt`.
 
 ## How to reproduce
 
@@ -284,7 +285,7 @@ AIMS AI Research Foundations capstone, December 2026.
 
 ## License and citation
 
-**Dataset.** The KaraAgro AI Maize Dataset, CC0 1.0, Harvard Dataverse, [doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS). Viewer and class statistics: [Dataset Ninja](https://datasetninja.com/kara-agro-ai-maize). Please cite it as:
+**Dataset.** The KaraAgro AI Maize Dataset, CC0 1.0, Harvard Dataverse (original source; we downloaded it from the Ultralytics platform), [doi:10.7910/DVN/CXUMDS](https://doi.org/10.7910/DVN/CXUMDS). Viewer and class statistics: [Dataset Ninja](https://datasetninja.com/kara-agro-ai-maize). Please cite it as:
 
 ```bibtex
 @misc{karaagro_maize_2022,
