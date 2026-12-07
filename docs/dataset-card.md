@@ -1,7 +1,5 @@
 # Dataset card: KaraAgro AI Maize, as used in this study (`split_v1`)
 
-> **Review note for the team.** Text in <span style="color:red">red</span> is new framing or a fact taken from an outside source in December 2026. Check it against the source listed, then remove the red styling. GitHub does not show inline colours, so review this file in a Markdown preview that does (for example VS Code) or in the raw file. All other facts come from this repository (`notebooks/01-data-audit.ipynb`, `src/split.py`, `results/`).
-
 ## Summary
 
 | Item | Value |
@@ -20,14 +18,14 @@
 
 ## Where the data comes from
 
-The dataset was created by the KaraAgro AI Foundation with University of Ghana partners and released in 2022 as field photographs of healthy and pest- or disease-affected maize in Ghana (description in the Ultralytics export; release details on [Dataset Ninja](https://datasetninja.com/kara-agro-ai-maize)). <span style="color:red">Neither the Dataverse summary we read, the Ultralytics export, Dataset Ninja nor the [AIMS capstone dataset page](https://capstone.aims.ac.za/datasets/karaagro-maize/) states the cameras or phones used, the regions of Ghana, the collection dates or who drew the boxes. Needs checking: if the Dataverse record or a KaraAgro paper gives these, add them here.</span>
+The dataset was created by the KaraAgro AI Foundation with University of Ghana partners and released in 2022 as field photographs of healthy and pest- or disease-affected maize in Ghana (description in the Ultralytics export; release details on [Dataset Ninja](https://datasetninja.com/kara-agro-ai-maize)). Neither the Dataverse summary we read, the Ultralytics export, Dataset Ninja nor the [AIMS capstone dataset page](https://capstone.aims.ac.za/datasets/karaagro-maize/) states the cameras or phones used, the regions of Ghana, the collection dates or who drew the boxes.
 
 What we can see in the data ourselves: most originals are 3072 × 4096 px phone-style photos, and the file names carry Roboflow export suffixes (`.rf.`), which shows the labels passed through Roboflow at some point.
 
 ## Intended use
 
 - **In this study:** training and evaluating a research detector for four fall armyworm (FAW) stages and two other maize conditions, and measuring how class imbalance affects it.
-- <span style="color:red">**More widely:** a starting point and benchmark for teams in other African countries, including South Africa, that want to build FAW detectors but do not yet have local labelled photos. It is not a substitute for local data: see Limitations.</span>
+- **More widely:** a starting point and benchmark for teams in other African countries, including South Africa, that want to build FAW detectors but do not yet have local labelled photos. It is not a substitute for local data: see Limitations.
 - **Not intended for:** making spraying or other farm decisions without agronomic oversight, or claiming that a model trained on it works outside the conditions it covers.
 
 ## What it contains
@@ -49,7 +47,7 @@ Six classes after our class decision (agreed by the team, 2026): FAW egg, FAW la
 
 - **Rare and common cases.** Within the FAW classes, boxes range from 38,076 (larval damage) to 1,026 (egg), a ratio of about 37 to 1. Eggs and larvae are the rare cases and the ones that matter most for early warning.
 - **Rare is not small.** Egg boxes have the largest median size of the FAW classes (2.9% of the image), while frass and damage boxes are the smallest.
-- **Who and where is represented.** All photos are from Ghana. <span style="color:red">Farms in other countries, including South Africa, are not represented. South African maize farms may differ from these fields in farm scale, maize varieties, planting dates, light and soil, and the data cannot show how much. We did not find an open, labelled FAW image dataset from South Africa (needs checking before submission).</span>
+- **Who and where is represented.** All photos are from Ghana. Farms in other countries, including South Africa, are not represented. South African maize farms may differ from these fields in farm scale, maize varieties, planting dates, light and soil, and the data cannot show how much. We did not find an open, labelled FAW image dataset from South Africa.
 - **Capture dates.** 90 of 95 capture dates appear in both the shipped train and validation sets, so photos from the same day and field are spread across splits in the shipped version.
 
 ## Quality checks
@@ -66,7 +64,7 @@ We ran these checks ourselves (`notebooks/01-data-audit.ipynb`, `src/audit_check
 
 ## Personal and sensitive data
 
-The photos show maize plants and leaves. The metadata in the export holds only file names, image sizes, split names and boxes; it has no names, locations or GPS fields. <span style="color:red">We did not inspect all 16,444 images for people, faces or hands, or for EXIF location data in the original files. Needs checking: a sample check before release. If any image shows an identifiable person, it should be removed from any copy we share.</span> Our copy of the images is in a team Drive folder with access on request; the signed image URLs in the ndjson are kept out of the repository (`data/` is gitignored).
+The photos show maize plants and leaves. The metadata in the export holds only file names, image sizes, split names and boxes; it has no names, locations or GPS fields. We did not inspect all 16,444 images for people, faces or hands, or for EXIF location data in the original files. A sample check is needed before release. If any image shows an identifiable person, it should be removed from any copy we share. Our copy of the images is in a team Drive folder with access on request; the signed image URLs in the ndjson are kept out of the repository (`data/` is gitignored).
 
 ## Licence
 
@@ -76,7 +74,7 @@ CC0 1.0 (public domain dedication), as stated on the Harvard Dataverse record (v
 
 - **Label inconsistency** between egg, frass and damage (quality check 4). This limits what any model can learn about eggs and makes egg AP a measure of agreement with these labels.
 - **Loose boxes.** Lowering the box-matching threshold from IoU 0.5 to 0.3 nearly doubled frass AP and raised damage AP by 20 points, which points to loosely drawn boxes.
-- **One country.** <span style="color:red">Ghana only, so a model trained on it may learn Ghanaian field conditions, maize varieties and camera habits along with the pest. The AIMS dataset page warns that camera differences "can teach artefact bias rather than biology". Any use in South Africa needs a South African test set first.</span>
+- **One country.** Ghana only, so a model trained on it may learn Ghanaian field conditions, maize varieties and camera habits along with the pest. The AIMS dataset page warns that camera differences "can teach artefact bias rather than biology". Any use in South Africa needs a South African test set first.
 - **Camera watermarks** appear on some images; we did not measure whether the model uses them.
 - **Unknown collection protocol** (devices, regions, dates, annotators), so we cannot check sampling bias.
 
@@ -84,11 +82,8 @@ CC0 1.0 (public domain dedication), as stated on the Harvard Dataverse record (v
 
 `split_v1` (`src/split.py`, `splits/split_v1.csv`): 70/15/15, seed 42, **grouped by filename stem** so an original photo and all its Roboflow copies land in the same split (16,444 images in 12,578 groups, no group in two splits). It is stratified on the presence of each class, with rarest classes placed first, and balanced on image size. A second split grouped by capture date (`splits/split_v1_dategroups.csv`) was kept for a sensitivity check that we did not run. Validation was used to pick the best run; test was scored once per run after that choice.
 
-<span style="color:red">
-
-## Sources for the red text
+## Sources
 
 - AIMS. KaraAgro AI Maize, capstone dataset page. https://capstone.aims.ac.za/datasets/karaagro-maize/ (read 6 December 2026).
 - Dataset Ninja. KaraAgro AI Maize. https://datasetninja.com/kara-agro-ai-maize (read 6 December 2026).
 
-</span>

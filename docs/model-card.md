@@ -1,6 +1,6 @@
 # Model card: R00-base, YOLO26n fall armyworm detector
 
-> **Review note for the team.** Text in <span style="color:red">red</span> is new framing or a fact taken from an outside source in December 2026. Check it against the source listed, then remove the red styling. GitHub does not show inline colours, so review this file in a Markdown preview that does (for example VS Code) or in the raw file. All results come from `results/R00-base/` and `results/comparison_*.md`.
+All results come from `results/R00-base/` and `results/comparison_*.md`.
 
 ## Model details
 
@@ -8,7 +8,7 @@
 |---|---|
 | Name | R00-base (the team's YOLO26n baseline, `baseline_yolo26n`) |
 | Architecture | Ultralytics YOLO26n, a one-stage object detector, fine-tuned from COCO-pretrained weights (`yolo26n.pt`) |
-| Parameters | <span style="color:red">About 2.4 million (5.5 GFLOPs at 640 px), as listed in the Ultralytics YOLO26 documentation for the fused model</span> |
+| Parameters | About 2.4 million (5.5 GFLOPs at 640 px), as listed in the Ultralytics YOLO26 documentation for the fused model |
 | Framework | Ultralytics 8.4.220 (recorded in `best.pt`), PyTorch |
 | Classes | 6: FAW egg, FAW larva, FAW frass, FAW larval damage, healthy maize, maize streak disease |
 | Input size | 1280 px (long side) |
@@ -29,14 +29,14 @@ Why this model: R00 was the best of five runs on validation (see Evaluation). Th
 ## Intended use and users
 
 - **Intended use:** research on detecting fall armyworm stages in maize photos and on how class imbalance and label quality affect such detectors.
-- **Intended users:** researchers, students and agritech teams building pest detectors. <span style="color:red">In South Africa this includes groups such as the Agricultural Research Council (ARC), universities and Grain SA, which have worked on fall armyworm since its arrival in 2017. They are possible partners, not current users.</span>
+- **Intended users:** researchers, students and agritech teams building pest detectors. In South Africa this includes groups such as the Agricultural Research Council (ARC), universities and Grain SA, which have worked on fall armyworm since its arrival in 2017. They are possible partners, not current users.
 - **Larva detection** (about 86 AP50 and 88 to 90% recall at precision 0.5) is good enough to study as a decision-support aid, with a person confirming each result.
 
 ## Out-of-scope uses
 
 - Any farm decision (spraying, replanting, insurance or loan decisions) made from the model's output alone.
 - Telling a farmer a field is free of fall armyworm. The model misses most eggs, so "no egg found" means nothing.
-- <span style="color:red">Use on South African farms, or anywhere outside the Ghanaian conditions in the training data, before it has been tested on local photos.</span>
+- Use on South African farms, or anywhere outside the Ghanaian conditions in the training data, before it has been tested on local photos.
 - Other crops or pests.
 
 ## Training and evaluation data
@@ -69,7 +69,7 @@ Macro mAP50-95: 27.6 (val) and 25.9 (test). Comparison with R01 to R04: `results
 - **Small test numbers.** Only 143 val and 168 test egg boxes in about 45 images each; the egg intervals are wide.
 - **One seed** per run, so differences of a few points between runs may be noise.
 - **Reduced images.** Trained on 1280 px copies of photos up to 3072 × 4096 px.
-- <span style="color:red">**Domain shift.** Trained only on Ghanaian photos. Maize varieties, growth stages, light, soil, camera and farm scale in South Africa may differ, and we have no South African photos to measure the effect.</span>
+- **Domain shift.** Trained only on Ghanaian photos. Maize varieties, growth stages, light, soil, camera and farm scale in South Africa may differ, and we have no South African photos to measure the effect.
 - Not tested for speed or accuracy on a phone, offline, or on blurred, compressed or low-light photos.
 
 ## Risks and how they are reduced
@@ -79,14 +79,11 @@ Macro mAP50-95: 27.6 (val) and 25.9 (test). Comparison with R01 to R04: `results
 | False reassurance: eggs missed, field called healthy | Farmers, through late action and crop loss | Report eggs separately so the failure cannot hide in the mean; state that "no egg found" means nothing; recommend use only with a person scouting the field |
 | False alarm: frass or damage called egg | Farmers, through unnecessary pesticide cost and exposure | Show confidence scores; a person confirms before any action; no automatic spray advice |
 | Over-trust in a single score | Readers of the results | Per-class results, R@P0.5, confidence intervals and a written label-quality caveat |
-| <span style="color:red">Use in a new country without testing</span> | <span style="color:red">South African farmers and extension services</span> | <span style="color:red">Out-of-scope statement above; plan to test on a labelled South African set before any pilot (see `docs/responsible-innovation.md`)</span> |
+| Use in a new country without testing | South African farmers and extension services | Out-of-scope statement above; plan to test on a labelled South African set before any pilot (see `docs/responsible-innovation.md`) |
 | Misuse of the weights | Anyone relying on them | Weights are kept out of the public repository; anyone given them should get this card with them |
 
-<span style="color:red">
-
-## Sources for the red text
+## Sources
 
 - Ultralytics. YOLO26 model documentation, performance table (YOLO26n: 2.4 M parameters, 5.5 GFLOPs). https://docs.ultralytics.com/models/yolo26/ (read 6 December 2026).
 - Grain SA. Fall armyworm update (meeting of 24 February 2017 with DAFF, SANSOR, ARC-GCI and North-West University). https://grainsa.co.za/pages/grain-research/fall-armyworm-update (read 6 December 2026).
 
-</span>

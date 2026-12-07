@@ -28,7 +28,7 @@ Can a small object detector catch fall armyworm early, at the egg and larva stag
 - [Method](#method)
 - [Key results](#key-results)
 - [Limitations](#limitations)
-- <span style="color:red">[Responsible innovation](#responsible-innovation)</span>
+- [Responsible innovation](#responsible-innovation)
 - [Future work](#future-work)
 - [Project journey](#project-journey)
 - [Repository structure](#repository-structure)
@@ -36,42 +36,40 @@ Can a small object detector catch fall armyworm early, at the egg and larva stag
 - [How to reproduce](#how-to-reproduce)
 - [Project website](#project-website)
 - [Team](#team)
-- <span style="color:red">[Sources for the impact framing](#sources-for-the-impact-framing)</span>
+- [Sources for the impact framing](#sources-for-the-impact-framing)
 - [License and citation](#license-and-citation)
 
 ## Motivation and impact
 
-> <span style="color:red">**Review note (6 Dec 2026):** red text in this README is the new South African framing and the facts behind it. Each fact has a source number [S1] to [S10], listed under [Sources for the impact framing](#sources-for-the-impact-framing). GitHub does not show inline colours, so review in a Markdown preview that does (for example VS Code), then remove the red styling and this note.</span>
+**An African problem, studied with Ghanaian data, with lessons that transfer to South Africa.** Fall armyworm (FAW, *Spodoptera frugiperda*) is native to the Americas. It was first reported in Africa in early 2016, in Nigeria, Benin, São Tomé and Príncipe and Togo [S3]. South Africa confirmed it on 3 February 2017, first from larvae collected in Limpopo [S1, S2], and by May 2017 it had been found in eight of the nine provinces [S1]. Without control, FAW was estimated to put 8.3 to 20.6 million tonnes of maize a year at risk in 12 African maize-producing countries, worth US$2.5 to 6.2 billion [S4].
 
-<span style="color:red">**An African problem, studied with Ghanaian data, with lessons that transfer to South Africa.** Fall armyworm (FAW, *Spodoptera frugiperda*) is native to the Americas. It was first reported in Africa in early 2016, in Nigeria, Benin, São Tomé and Príncipe and Togo [S3]. South Africa confirmed it on 3 February 2017, first from larvae collected in Limpopo [S1, S2], and by May 2017 it had been found in eight of the nine provinces [S1]. Without control, FAW was estimated to put 8.3 to 20.6 million tonnes of maize a year at risk in 12 African maize-producing countries, worth US$2.5 to 6.2 billion [S4].</span>
+South Africa has a large stake in this. It is the biggest maize producer among the African countries in the USDA's November 2026 world production report (15.0 million tonnes projected for 2026/27, ahead of Nigeria at 11.5) [S5], and FAO forecasts a 2026 South African maize harvest of 17.1 million tonnes [S6]. Smallholders are exposed as well: in a survey of 63 small-scale maize farmers in two Limpopo villages, FAW was in every farmer's field, but only 6% scouted their fields to check for it [S7]. Grain SA has noted that FAW is often misidentified because good visual reference material is lacking [S8].
 
-<span style="color:red">South Africa has a large stake in this. It is the biggest maize producer among the African countries in the USDA's November 2026 world production report (15.0 million tonnes projected for 2026/27, ahead of Nigeria at 11.5) [S5], and FAO forecasts a 2026 South African maize harvest of 17.1 million tonnes [S6]. Smallholders are exposed as well: in a survey of 63 small-scale maize farmers in two Limpopo villages, FAW was in every farmer's field, but only 6% scouted their fields to check for it [S7]. Grain SA has noted that FAW is often misidentified because good visual reference material is lacking [S8].</span>
-
-Maize is a staple crop <span style="color:red">across Africa, including Ghana, where our data comes from, and South Africa, where our team is based</span>, and fall armyworm can destroy a field quickly. It threatens food security across sub-Saharan Africa. Control works best when eggs and young larvae are found early, before the leaf damage shows. Those early stages are also the rarest labels in the available data, so a detector trained on that data is the most likely to miss them.
+Maize is a staple crop across Africa, including Ghana, where our data comes from, and South Africa, where our team is based, and fall armyworm can destroy a field quickly. It threatens food security across sub-Saharan Africa. Control works best when eggs and young larvae are found early, before the leaf damage shows. Those early stages are also the rarest labels in the available data, so a detector trained on that data is the most likely to miss them.
 
 A model that scores well on average but overlooks eggs gives false reassurance: a farmer may be told a field is healthy when an infestation is just starting. Labelled agricultural data from Africa is scarce and rarely balanced, so we need methods that cope with imbalance instead of depending on more images. This project therefore reports results **class by class**, including recall at a fixed precision, so that a rare-class failure cannot hide behind a good mean.
 
-<span style="color:red">**Who has the problem, and who this work is for.** Maize farmers have the problem, especially smallholders who rarely scout, together with the extension officers and scouts who check fields. The direct users of *this* study are the researchers, students and agritech teams in South Africa and elsewhere in Africa who want to build pest detectors with little labelled local data, for example at the Agricultural Research Council (ARC), universities and Grain SA, which have worked on FAW together since 2017 [S8]. What we deliver is a tested method and a lesson, not a farm app, so we do not claim to reach farmers directly.</span>
+**Who has the problem, and who this work is for.** Maize farmers have the problem, especially smallholders who rarely scout, together with the extension officers and scouts who check fields. The direct users of *this* study are the researchers, students and agritech teams in South Africa and elsewhere in Africa who want to build pest detectors with little labelled local data, for example at the Agricultural Research Council (ARC), universities and Grain SA, which have worked on FAW together since 2017 [S8]. What we deliver is a tested method and a lesson, not a farm app, so we do not claim to reach farmers directly.
 
-<span style="color:red">**Why Ghanaian data.** We are the AIMS South African cohort, but we did not find an open, expert-labelled FAW image dataset from South Africa (needs checking before submission). KaraAgro AI Maize is public domain (CC0), comes from African smallholder fields and labels all four FAW stages, so we chose it knowingly. The gap in South African data is itself a finding.</span>
+**Why Ghanaian data.** We are the AIMS South African cohort, but we did not find an open, expert-labelled FAW image dataset from South Africa. KaraAgro AI Maize is public domain (CC0), comes from African smallholder fields and labels all four FAW stages, so we chose it knowingly. The gap in South African data is itself a finding.
 
-<span style="color:red">**What transfers to South Africa.**</span>
+**What transfers to South Africa.**
 
-1. <span style="color:red">**The lesson.** Rebalancing did not help eggs; inconsistent egg and frass labels did the damage. A South African team building a pest detector should audit its labels and agree a labelling rule before spending effort on rebalancing or bigger models.</span>
-2. <span style="color:red">**The pipeline.** The audit (copies, leakage), the grouped split and the per-class evaluation do not depend on the country. They run on South African photos as they are, given an Ultralytics ndjson export.</span>
-3. <span style="color:red">**The evaluation habit.** Report rare classes separately, with recall at a fixed precision and confidence intervals, so a failed early-warning class cannot hide.</span>
+1. **The lesson.** Rebalancing did not help eggs; inconsistent egg and frass labels did the damage. A South African team building a pest detector should audit its labels and agree a labelling rule before spending effort on rebalancing or bigger models.
+2. **The pipeline.** The audit (copies, leakage), the grouped split and the per-class evaluation do not depend on the country. They run on South African photos as they are, given an Ultralytics ndjson export.
+3. **The evaluation habit.** Report rare classes separately, with recall at a fixed precision and confidence intervals, so a failed early-warning class cannot hide.
 
-<span style="color:red">**What does not transfer yet.** The trained weights. A model trained on Ghanaian fields is not proven on South African farms, where maize varieties, growth stages, light, soil, cameras and farm scale may differ. It must be tested on labelled South African photos before anyone relies on it (see [Responsible innovation](#responsible-innovation)).</span>
+**What does not transfer yet.** The trained weights. A model trained on Ghanaian fields is not proven on South African farms, where maize varieties, growth stages, light, soil, cameras and farm scale may differ. It must be tested on labelled South African photos before anyone relies on it (see [Responsible innovation](#responsible-innovation)).
 
-<span style="color:red">**The change we aim for, and how to measure it.** These are proposed targets, not results. (1) After the egg labels are reviewed, raise validation egg recall at precision 0.5 from 12% (R00) to at least 50%, measured with the same evaluator. (2) On a South African test set, keep larva recall at precision 0.5 within 10 points of the Ghanaian figure (88%). (3) In a later field pilot, increase the share of infested fields that are flagged at the egg or young-larva stage rather than at visible damage, compared with scouting alone.</span>
+**The change we aim for, and how to measure it.** These are proposed targets, not results. (1) After the egg labels are reviewed, raise validation egg recall at precision 0.5 from 12% (R00) to at least 50%, measured with the same evaluator. (2) On a South African test set, keep larva recall at precision 0.5 within 10 points of the Ghanaian figure (88%). (3) In a later field pilot, increase the share of infested fields that are flagged at the egg or young-larva stage rather than at visible damage, compared with scouting alone.
 
-<span style="color:red">**Fit with local conditions.** YOLO26n is small (about 2.4 million parameters [S10]), so offline use on a mid-range phone is plausible, but we have not tested it. Data and code are free. A farmer-facing tool would also need local languages and would have to work through extension services, which farmers already trust.</span>
+**Fit with local conditions.** YOLO26n is small (about 2.4 million parameters [S10]), so offline use on a mid-range phone is plausible, but we have not tested it. Data and code are free. A farmer-facing tool would also need local languages and would have to work through extension services, which farmers already trust.
 
-<span style="color:red">**Path to real use.** (1) Review the KaraAgro egg labels with an FAW expert, using AI-assisted flagging. (2) Collect and label South African photos with partners such as ARC and Grain SA. (3) Retrain and test on a South African test set. (4) Pilot it as decision support for extension officers, with a person confirming every call.</span>
+**Path to real use.** (1) Review the KaraAgro egg labels with an FAW expert, using AI-assisted flagging. (2) Collect and label South African photos with partners such as ARC and Grain SA. (3) Retrain and test on a South African test set. (4) Pilot it as decision support for extension officers, with a person confirming every call.
 
 ## Dataset
 
-<span style="color:red">**Dataset card:** [`docs/dataset-card.md`](docs/dataset-card.md) (source, contents, coverage, quality checks, privacy, licence, limitations and split).</span>
+**Dataset card:** [`docs/dataset-card.md`](docs/dataset-card.md) (source, contents, coverage, quality checks, privacy, licence, limitations and split).
 
 [KaraAgro AI Maize](https://doi.org/10.7910/DVN/CXUMDS): field photographs of maize from Ghana with bounding-box labels, released under CC0 1.0. We downloaded it from the [Ultralytics platform](https://platform.ultralytics.com/ultralytics/datasets/kara-agro-ai-maize) as an ndjson export (16,543 images, 92,932 boxes).
 
@@ -147,7 +145,7 @@ All runs fine-tune a COCO-pretrained **YOLO26n** with Ultralytics 8.4.220. They 
 
 ## Key results
 
-<span style="color:red">**Model card:** [`docs/model-card.md`](docs/model-card.md) (architecture, training, intended and out-of-scope uses, evaluation, limitations and risks).</span>
+**Model card:** [`docs/model-card.md`](docs/model-card.md) (architecture, training, intended and out-of-scope uses, evaluation, limitations and risks).
 
 Full tables: [`results/comparison_val.md`](results/comparison_val.md) and [`results/comparison_test.md`](results/comparison_test.md).
 
@@ -191,25 +189,25 @@ What the results show:
 - **Confounds.** R02 sees about 17% more iterations than R00. R04 also removes more than half of the damage boxes and about 14% of the training images.
 - **Test use.** All five runs were scored on test. The best run was chosen on validation alone, and no choice was based on test.
 - **Residual leakage.** Copies are detected from file names only, and the date-grouped sensitivity check was not run.
-- **Scope.** All images come from Ghana. <span style="color:red">We have no South African photos, so we cannot say how well the model works on South African farms; this is the main gap between our data and our cohort's local context.</span> Camera watermarks and robustness to blur, compression or low light were not measured.
+- **Scope.** All images come from Ghana. We have no South African photos, so we cannot say how well the model works on South African farms; this is the main gap between our data and our cohort's local context. Camera watermarks and robustness to blur, compression or low light were not measured.
 - **Cut for time:** second seeds, the 960 px run, robustness tests, fixes on larger models, focal loss and copy-paste.
 
 ## Responsible innovation
 
-<span style="color:red">Full plan: [`docs/responsible-innovation.md`](docs/responsible-innovation.md) (stakeholders, risks and harms, fairness, privacy, governance blueprint and sustainability).</span>
+Full plan: [`docs/responsible-innovation.md`](docs/responsible-innovation.md) (stakeholders, risks and harms, fairness, privacy, governance blueprint and sustainability).
 
-- <span style="color:red">**Choices it changed.** Per-class reporting with recall at precision 0.5 and intervals, so a failed early-warning class cannot hide; our own leak-free split; a diagnostic run and a label check before blaming imbalance; and ‘research prototype’ wording with an out-of-scope list everywhere.</span>
-- <span style="color:red">**Main risks.** False reassurance (missed eggs) and false alarms (extra spraying). Any future tool only suggests, and a trained person confirms each call.</span>
-- <span style="color:red">**Fairness.** South African and other non-Ghanaian farms are not in the data; the model must be tested on local photos before use there.</span>
-- <span style="color:red">**Privacy.** The data is CC0 with no personal fields in its metadata. Future South African photos would need informed consent and coarse locations only, in line with POPIA.</span>
-- <span style="color:red">**Ownership.** The code stays open. A South African version should be owned by a partner with a long-term pest mandate, such as ARC or a university.</span>
+- **Choices it changed.** Per-class reporting with recall at precision 0.5 and intervals, so a failed early-warning class cannot hide; our own leak-free split; a diagnostic run and a label check before blaming imbalance; and ‘research prototype’ wording with an out-of-scope list everywhere.
+- **Main risks.** False reassurance (missed eggs) and false alarms (extra spraying). Any future tool only suggests, and a trained person confirms each call.
+- **Fairness.** South African and other non-Ghanaian farms are not in the data; the model must be tested on local photos before use there.
+- **Privacy.** The data is CC0 with no personal fields in its metadata. Future South African photos would need informed consent and coarse locations only, in line with POPIA.
+- **Ownership.** The code stays open. A South African version should be owned by a partner with a long-term pest mandate, such as ARC or a university.
 
 ## Future work
 
 - **AI-assisted relabelling, then retrain.** Use the trained model and a confident-learning check (such as CLOD, Chachuła et al. 2022) to flag the most likely egg and frass errors. Have someone with FAW field experience review them, starting with the 8 duplicate photos with conflicting labels and the largest egg boxes. Agree on a written rule for what an egg box encloses, then retrain the baseline and the fixes.
 - **Train on tiles from the full-size originals** with slice-aided fine-tuning (Akyon et al. 2022), which gives the model real extra detail.
 - **Stronger evaluation:** second seeds, a TIDE breakdown of egg errors (Bolya et al. 2020), and photos from other regions, including South Africa, before any claim about field use.
-- <span style="color:red">**A South African dataset.** Collect and label South African maize photos with AI-assisted labelling (the trained model proposes boxes, a person corrects them), working with partners such as ARC and Grain SA, then run the same audit, split and evaluation on them. A labelled South African test set comes first, so the Ghanaian model's domain shift can be measured.</span>
+- **A South African dataset.** Collect and label South African maize photos with AI-assisted labelling (the trained model proposes boxes, a person corrects them), working with partners such as ARC and Grain SA, then run the same audit, split and evaluation on them. A labelled South African test set comes first, so the Ghanaian model's domain shift can be measured.
 
 ## Project journey
 
@@ -289,7 +287,7 @@ Get the dataset export: download the ndjson of KaraAgro AI Maize from the [Ultra
 
 Run every command from the repo root. The notebooks in `notebooks/` run the same steps on Colab.
 
-<span style="color:red">**Running order and seeds.** Run the notebooks in number order (01 audit, 02 split, 03 train, 04 evaluate, 05 SAHI), or the steps below in order. Every random step uses seed 42: the split (`src/split.py`), R02 stochastic rounding (`src/oversample.py`), R04 image removal (`src/undersample.py`), training (`seed: 42`, `deterministic: true` in `configs/base.yaml`) and the bootstrap intervals (`src/evaluate.py`). GPU training is not bit-for-bit repeatable even with these settings, so expect small differences.</span>
+**Running order and seeds.** Run the notebooks in number order (01 audit, 02 split, 03 train, 04 evaluate, 05 SAHI), or the steps below in order. Every random step uses seed 42: the split (`src/split.py`), R02 stochastic rounding (`src/oversample.py`), R04 image removal (`src/undersample.py`), training (`seed: 42`, `deterministic: true` in `configs/base.yaml`) and the bootstrap intervals (`src/evaluate.py`). GPU training is not bit-for-bit repeatable even with these settings, so expect small differences.
 
 **1. Split** (already in the repo; rerun only to check):
 
@@ -358,18 +356,18 @@ AIMS AI Research Foundations capstone, December 2026.
 
 ## Sources for the impact framing
 
-<span style="color:red">Read on 6 December 2026. Please check each one before submission.</span>
+Read on 6 December 2026.
 
-- <span style="color:red">[S1] South African Government (Department of Agriculture, Forestry and Fisheries). *Agriculture, Forestry and Fisheries on Spodoptera frugiperda status*, 11 May 2017. Confirmed in South Africa on 3 February 2017; detections in eight of nine provinces. https://www.gov.za/speeches/spodoptera-frugiperda-11-may-2017-0000</span>
-- <span style="color:red">[S2] IPPC. *First detection of Fall Army Worm (Spodoptera frugiperda)*, pest report ZAF-33/1, South Africa, 10 February 2017. Identified from larvae collected in Limpopo. https://www.ippc.int/en/countries/south-africa/pestreports/2017/02/first-detection-of-fall-army-worm-spodoptera-frugiperda/</span>
-- <span style="color:red">[S3] Goergen, G., Kumar, P.L., Sankung, S.B., Togola, A. and Tamò, M. (2016). First report of outbreaks of the fall armyworm *Spodoptera frugiperda* (J E Smith), a new alien invasive pest in West and Central Africa. *PLoS ONE* 11(10): e0165632. https://doi.org/10.1371/journal.pone.0165632</span>
-- <span style="color:red">[S4] CABI (2017). *Fall Armyworm: Impacts and Implications for Africa*. Evidence note, September 2017 (Day, R. et al.). 12 countries, 8.3 to 20.6 million tonnes a year, US$2,481 to 6,187 million, without control. https://www.gov.uk/dfid-research-outputs/fall-armyworm-impacts-and-implications-for-africa</span>
-- <span style="color:red">[S5] USDA Foreign Agricultural Service. *World Agricultural Production*, November 2026 (WAP 11-26), corn production table: South Africa 15.0, Nigeria 11.5, Ethiopia 10.5 million tonnes (2026/27 projections). https://apps.fas.usda.gov/psdonline/circulars/production.pdf</span>
-- <span style="color:red">[S6] FAO GIEWS. *Country brief: South Africa*, 22 April 2026. 2026 maize output forecast at 17.1 million tonnes. https://www.fao.org/giews/countrybrief/country.jsp?code=ZAF</span>
-- <span style="color:red">[S7] Makgoba, M.C., Tshikhudo, P.P., Nnzeru, L.R. and Makhado, R.A. (2021). Impact of fall armyworm (*Spodoptera frugiperda*) (J.E. Smith) on small-scale maize farmers and its control strategies in the Limpopo province, South Africa. *Jàmbá: Journal of Disaster Risk Studies* 13(1), a1016. https://doi.org/10.4102/jamba.v13i1.1016 (63 farmers, two villages; small, non-random sample.)</span>
-- <span style="color:red">[S8] Grain SA. *Fall armyworm update* (2017 posts: 24 February 2017 research meeting with DAFF, SANSOR, ARC-GCI and North-West University; permanent FAW steering committee; note on misidentification). https://grainsa.co.za/pages/grain-research/fall-armyworm-update</span>
-- <span style="color:red">[S9] AIMS. *KaraAgro AI Maize* capstone dataset page (notes on agronomic oversight and camera artefact bias). https://capstone.aims.ac.za/datasets/karaagro-maize/</span>
-- <span style="color:red">[S10] Ultralytics. *YOLO26* documentation, performance table (YOLO26n: 2.4 million parameters, 5.5 GFLOPs at 640 px). https://docs.ultralytics.com/models/yolo26/</span>
+- [S1] South African Government (Department of Agriculture, Forestry and Fisheries). *Agriculture, Forestry and Fisheries on Spodoptera frugiperda status*, 11 May 2017. Confirmed in South Africa on 3 February 2017; detections in eight of nine provinces. https://www.gov.za/speeches/spodoptera-frugiperda-11-may-2017-0000
+- [S2] IPPC. *First detection of Fall Army Worm (Spodoptera frugiperda)*, pest report ZAF-33/1, South Africa, 10 February 2017. Identified from larvae collected in Limpopo. https://www.ippc.int/en/countries/south-africa/pestreports/2017/02/first-detection-of-fall-army-worm-spodoptera-frugiperda/
+- [S3] Goergen, G., Kumar, P.L., Sankung, S.B., Togola, A. and Tamò, M. (2016). First report of outbreaks of the fall armyworm *Spodoptera frugiperda* (J E Smith), a new alien invasive pest in West and Central Africa. *PLoS ONE* 11(10): e0165632. https://doi.org/10.1371/journal.pone.0165632
+- [S4] CABI (2017). *Fall Armyworm: Impacts and Implications for Africa*. Evidence note, September 2017 (Day, R. et al.). 12 countries, 8.3 to 20.6 million tonnes a year, US$2,481 to 6,187 million, without control. https://www.gov.uk/dfid-research-outputs/fall-armyworm-impacts-and-implications-for-africa
+- [S5] USDA Foreign Agricultural Service. *World Agricultural Production*, November 2026 (WAP 11-26), corn production table: South Africa 15.0, Nigeria 11.5, Ethiopia 10.5 million tonnes (2026/27 projections). https://apps.fas.usda.gov/psdonline/circulars/production.pdf
+- [S6] FAO GIEWS. *Country brief: South Africa*, 22 April 2026. 2026 maize output forecast at 17.1 million tonnes. https://www.fao.org/giews/countrybrief/country.jsp?code=ZAF
+- [S7] Makgoba, M.C., Tshikhudo, P.P., Nnzeru, L.R. and Makhado, R.A. (2021). Impact of fall armyworm (*Spodoptera frugiperda*) (J.E. Smith) on small-scale maize farmers and its control strategies in the Limpopo province, South Africa. *Jàmbá: Journal of Disaster Risk Studies* 13(1), a1016. https://doi.org/10.4102/jamba.v13i1.1016 (63 farmers, two villages; small, non-random sample.)
+- [S8] Grain SA. *Fall armyworm update* (2017 posts: 24 February 2017 research meeting with DAFF, SANSOR, ARC-GCI and North-West University; permanent FAW steering committee; note on misidentification). https://grainsa.co.za/pages/grain-research/fall-armyworm-update
+- [S9] AIMS. *KaraAgro AI Maize* capstone dataset page (notes on agronomic oversight and camera artefact bias). https://capstone.aims.ac.za/datasets/karaagro-maize/
+- [S10] Ultralytics. *YOLO26* documentation, performance table (YOLO26n: 2.4 million parameters, 5.5 GFLOPs at 640 px). https://docs.ultralytics.com/models/yolo26/
 
 ## License and citation
 
